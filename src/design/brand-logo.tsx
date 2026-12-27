@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { VEYRA_COLORS } from "@/design/tokens";
 
 interface BrandLogoProps {
@@ -9,6 +11,8 @@ interface BrandLogoProps {
   showTagline?: boolean;
   showV?: boolean;
   vRevealed?: boolean;
+  /** Shifts horizontally so the exact center of the glyph "Y" aligns with parent's center axis */
+  centerOnY?: boolean;
   className?: string;
   letterReveal?: boolean;
   revealedCount?: number;
@@ -26,6 +30,7 @@ export function BrandLogo({
   showTagline = false,
   showV = true,
   vRevealed = true,
+  centerOnY = false,
   className = "",
   letterReveal = false,
   revealedCount = 4,
@@ -37,13 +42,47 @@ export function BrandLogo({
   const letters = ["E", "Y", "R", "A"];
   const isVVisible = !letterReveal || vRevealed;
   const hExpr = responsiveHeight ?? `${height}px`;
+  const rowRef = useRef<HTMLSpanElement>(null);
+  const yRef = useRef<HTMLSpanElement>(null);
+  const [yShiftPx, setYShiftPx] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!centerOnY || !rowRef.current || !yRef.current) {
+      setYShiftPx(0);
+      return;
+    }
+    const measure = () => {
+      const row = rowRef.current;
+      const yEl = yRef.current;
+      if (!row || !yEl) return;
+      const r = row.getBoundingClientRect();
+      const y = yEl.getBoundingClientRect();
+      if (r.width === 0) return;
+      // Note: strip any visual margin/tracking after Y itself so glyph center is exact
+      const glyphW = y.width - (parseFloat(getComputedStyle(yEl).letterSpacing) || 0);
+      const yCenter = y.left + glyphW / 2 - r.left;
+      setYShiftPx(Number((r.width / 2 - yCenter).toFixed(2)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(rowRef.current);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => ro.disconnect();
+  }, [centerOnY, hExpr]);
 
   return (
     <span
-      className={`inline-flex flex-col items-center select-none ${className}`}
-      style={{ ["--bl-h" as string]: hExpr }}
+      className={`inline-flex flex-col items-center select-none whitespace-nowrap ${className}`}
+      style={{
+        ["--bl-h" as string]: hExpr,
+        transform: centerOnY && yShiftPx !== 0 ? `translateX(${yShiftPx}px)` : undefined,
+      }}
     >
-      <span className="inline-flex items-center" style={{ gap: "calc(var(--bl-h) * 0.28)" }}>
+      <span
+        ref={rowRef}
+        className="inline-flex items-center"
+        style={{ gap: "calc(var(--bl-h) * 0.28)" }}
+      >
         {showV && (
           <svg
             viewBox="0 0 36 40"
@@ -77,6 +116,7 @@ export function BrandLogo({
             return (
               <span
                 key={ch}
+                ref={ch === "Y" ? yRef : undefined}
                 className="inline-block transition-[transform,opacity] duration-300"
                 style={{
                   opacity: visible ? 1 : 0,

@@ -35,6 +35,7 @@ export function HeroSculptureV4() {
   const lastWallRef = useRef<number>(typeof performance !== "undefined" ? performance.now() : 0);
   const rippleRef = useRef<number>(0);
   const lastRippleIdRef = useRef<number>(0);
+  const apexProjRef = useRef(new THREE.Vector3());
 
   const assets = useMemo(() => {
     // 1. Primary Satin Gold Silk Wings — graceful asymmetric curves staying BELOW navbar!
@@ -451,6 +452,18 @@ export function HeroSculptureV4() {
           root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, targetScale, kPos));
           root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, targetYaw, kPos);
           root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, pitch, kPos);
+        }
+
+        // Project exact world-space gold V convergence tip (0, -1.36, 0) to CSS so
+        // letter "Y" in VEYRA stays pixel-centered directly beneath the 3D apex!
+        if (onHome && (ch === "awakening" || ch === "hero")) {
+          const el = document.getElementById("veyra-intro-wordmark");
+          if (el) {
+            root.updateMatrixWorld();
+            apexProjRef.current.set(0, -1.36, 0).applyMatrix4(root.matrixWorld).project(camera);
+            const xPct = THREE.MathUtils.clamp((apexProjRef.current.x * 0.5 + 0.5) * 100, 18, 84);
+            el.style.setProperty("--veyra-apex-x", `${xPct.toFixed(2)}%`);
+          }
         }
       }
     }

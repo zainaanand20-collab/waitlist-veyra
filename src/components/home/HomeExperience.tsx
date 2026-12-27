@@ -225,9 +225,10 @@ export function HomeExperience() {
         />
 
         {/* Awakening Wordmark Beat — ALWAYS position:absolute so Replay Intro NEVER causes layout/scroll jump! */}
-        {/* Centered dead-under the sculptural V (`x_ndc = +0.44` -> 72% desktop width midpoint, full width mobile) */}
+        {/* Pinned to live projected 3D gold V apex (--veyra-apex-x) with centerOnY so "Y" sits EXACTLY below V tip! */}
         <div
-          className={`pointer-events-none absolute top-[260px] sm:top-[270px] md:top-auto md:bottom-[11%] left-0 right-0 md:left-auto md:right-[6%] md:w-[44%] z-10 flex justify-center transition-all duration-700 ${
+          id="veyra-intro-wordmark"
+          className={`pointer-events-none absolute top-[260px] sm:top-[270px] md:top-auto md:bottom-[11%] left-[var(--veyra-apex-x,50%)] md:left-[var(--veyra-apex-x,70%)] -translate-x-1/2 z-10 flex justify-center transition-[opacity,translate] duration-700 ${
             introDone || wordmarkStep === 0
               ? "opacity-0 translate-y-2"
               : "opacity-100 translate-y-0"
@@ -240,6 +241,7 @@ export function HomeExperience() {
             responsiveHeight="clamp(26px, 3vw, 42px)"
             showV
             vRevealed={wordmarkStep >= 1}
+            centerOnY
             letterReveal
             revealedCount={Math.max(0, wordmarkStep - 1)}
             showTagline={wordmarkStep >= 5}
