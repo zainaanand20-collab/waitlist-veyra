@@ -31,11 +31,13 @@ export function VerifyPublicClient({ token }: { token: string }) {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100svh] max-w-xl flex-col justify-center px-5 pt-28 pb-20 sm:px-8">
-      <div className="rounded-[2px] border border-[#C9A96B]/30 bg-[#0E1A20]/90 p-7 sm:p-10 backdrop-blur-[3px]">
+    <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col justify-center px-5 pt-28 pb-20 sm:px-8">
+      <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-7 sm:p-10">
+        <span className="veyra-glass-refract-ring" aria-hidden="true" />
+        <div className="relative z-10">
         <div className="flex items-center justify-between gap-4 border-b border-[#F4EFE3]/12 pb-6">
           <BrandLogo height={20} />
-          <StatusBadge tone="demo">Opaque Token</StatusBadge>
+          <StatusBadge tone="demo">Public Check</StatusBadge>
         </div>
 
         {view.state === "valid" && (
@@ -51,8 +53,8 @@ export function VerifyPublicClient({ token }: { token: string }) {
               {view.displayName}
             </h1>
             {view.isUnder18Redacted && (
-              <p className="mt-1 text-xs text-[#C8C2B4]">
-                First name only displayed for younger member protection.
+              <p className="mt-1 text-xs text-[#D2CCBE]">
+                Only the member’s first name is displayed to protect younger members.
               </p>
             )}
 
@@ -116,7 +118,7 @@ export function VerifyPublicClient({ token }: { token: string }) {
               className="mt-4 text-3xl font-normal text-[#F4EFE3]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              We couldn’t verify this token.
+              We couldn’t verify this link.
             </h1>
             <p className="mt-3 text-sm text-[#C8C2B4]">
               The verification link may be mistyped, expired, or removed at the member’s request. Public verification uses random opaque tokens, never sequential member numbers.
@@ -125,7 +127,7 @@ export function VerifyPublicClient({ token }: { token: string }) {
         )}
 
         {/* Mandatory credential disclaimer (PDF p.2) */}
-        <div className="mt-7 flex items-start gap-2.5 rounded-[2px] border border-[#3B778C]/40 bg-[#1F4A5A]/22 p-4 text-xs leading-relaxed text-[#F4EFE3]/90">
+        <div className="mt-7 flex items-start gap-2.5 rounded-2xl border border-[#3B778C]/40 bg-[#1F4A5A]/26 p-4 text-xs leading-relaxed text-[#F4EFE3]/92">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EBE0A0]" aria-hidden="true" />
           <p>{VEYRA_COPY.verifyDisclaimer}</p>
         </div>
@@ -134,9 +136,10 @@ export function VerifyPublicClient({ token }: { token: string }) {
           <Button href="/" variant="ghost" size="sm">
             Return to VEYRA
           </Button>
-          <Button href="/join" size="sm">
+          <Button href="/join" size="sm" magnetic>
             Claim your founding card
           </Button>
+        </div>
         </div>
       </div>
     </div>

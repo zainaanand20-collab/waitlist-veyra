@@ -19,7 +19,7 @@ export function formatJoiningMonth(isoDate: string): string {
     const d = new Date(isoDate);
     if (Number.isNaN(d.getTime())) return "DEC 2026";
     return d
-      .toLocaleDateString("en-US", { month: "short", year: "numeric" })
+      .toLocaleDateString("en-GB", { month: "short", year: "numeric" })
       .toUpperCase();
   } catch {
     return "DEC 2026";
@@ -604,12 +604,16 @@ export async function exportCardPngBlob(
     ctx.textAlign = "center";
     ctx.font = 'italic 500 36px "Cormorant", Georgia, serif';
     ctx.fillStyle = VEYRA_COLORS.ivory;
-    ctx.fillText(VEYRA_COPY.tagline, dims.width / 2, cy + cardH + 92);
+    ctx.fillText(
+      side === "back" ? "Founding Member Verification" : VEYRA_COPY.tagline,
+      dims.width / 2,
+      cy + cardH + 92
+    );
 
     ctx.font = '500 16px "Inter", sans-serif';
     ctx.fillStyle = VEYRA_COLORS.ivoryMuted;
     ctx.fillText(
-      `${data.memberNo}  ·  Waitlist Membership (Not Verified Credentials)`,
+      `${data.memberNo} · Waitlist membership (not verified credentials)`,
       dims.width / 2,
       cy + cardH + 140
     );

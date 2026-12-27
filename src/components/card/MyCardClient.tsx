@@ -112,7 +112,7 @@ export function MyCardClient() {
     await refreshEmails();
     setLookupMsg(res.message);
     setLookupLink(res.previewLink ?? null);
-    notify("Check the Demo Inbox for your simulated access link.");
+    notify("Open the Demo Inbox to view your simulated access link.");
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -168,7 +168,9 @@ export function MyCardClient() {
   if (deletedState) {
     return (
       <div className="mx-auto max-w-lg px-5 pt-32 pb-20">
-        <div className="rounded-[2px] border border-[#8EC5B6]/40 bg-[#13232B] p-8 text-center">
+        <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-8 text-center">
+          <span className="veyra-glass-refract-ring" aria-hidden="true" />
+          <div className="relative z-10">
           <CheckCircle2 className="mx-auto h-10 w-10 text-[#8EC5B6]" />
           <h1
             className="mt-4 text-3xl text-[#F4EFE3]"
@@ -184,6 +186,7 @@ export function MyCardClient() {
               <Mail className="h-4 w-4" /> View deletion email
             </Button>
             <Button href="/">Return home</Button>
+          </div>
           </div>
         </div>
       </div>
@@ -207,8 +210,9 @@ export function MyCardClient() {
 
         <form
           onSubmit={handleRequestLink}
-          className="mt-6 space-y-4 rounded-[2px] border border-[#F4EFE3]/15 bg-[#0E1A20]/86 p-6"
+          className="veyra-glass-shell veyra-glass-teal-strong mt-6 space-y-4 rounded-[28px] p-6 sm:p-7"
         >
+          <div className="relative z-10 space-y-4">
           <div>
             <label htmlFor="lookup-email" className="block text-sm font-medium text-[#F4EFE3]">
               Email address
@@ -220,14 +224,14 @@ export function MyCardClient() {
               value={lookupEmail}
               onChange={(e) => setLookupEmail(e.target.value)}
               placeholder="name@demo.veyra.example"
-              className="mt-2 min-h-[48px] w-full rounded-[2px] border border-[#F4EFE3]/20 bg-[#13232B] px-4 text-[16px] text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+              className="mt-2 min-h-[48px] w-full rounded-[16px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-4 text-[16px] text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
             />
           </div>
           <Button type="submit" size="md" className="w-full">
             Send private demo link
           </Button>
           {lookupMsg && (
-            <div className="rounded-[2px] border border-[#C9A96B]/35 bg-[#C9A96B]/10 p-3 text-xs text-[#F4EFE3]">
+            <div className="rounded-2xl border border-[#C9A96B]/35 bg-[#C9A96B]/10 p-3 text-xs text-[#F4EFE3]">
               <p>{lookupMsg}</p>
               <div className="mt-2 flex flex-wrap gap-3">
                 <button
@@ -245,6 +249,7 @@ export function MyCardClient() {
               </div>
             </div>
           )}
+          </div>
         </form>
 
         <p className="mt-6 text-center text-sm text-[#C8C2B4]">
@@ -320,12 +325,11 @@ export function MyCardClient() {
             onPointerUp={() => {
               dragRef.current.active = false;
             }}
-            className="flex h-[320px] sm:h-[380px] w-full items-end justify-center cursor-grab active:cursor-grabbing select-none touch-pan-y pb-2"
-          >
-            <span className="translate-y-4 rounded-[2px] border border-[#F4EFE3]/15 bg-[#0E1A20]/86 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-[#C8C2B4]">
-              Drag to rotate · {ROLE_LABELS[bundle.member.role]} Edition
-            </span>
-          </div>
+            className="h-[300px] sm:h-[360px] w-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
+          />
+          <span className="mt-3 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/70 px-4 py-1 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
+            Drag to rotate · {ROLE_LABELS[bundle.member.role]} Edition
+          </span>
 
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <Button size="sm" onClick={() => setExportOpen(true)}>
@@ -374,7 +378,7 @@ export function MyCardClient() {
         <div className="lg:col-span-5 space-y-6">
           <form
             onSubmit={handleSaveProfile}
-            className="rounded-[2px] border border-[#F4EFE3]/14 bg-[#0E1A20]/86 p-6 space-y-4 font-sans"
+            className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-6 space-y-4 font-sans"
           >
             <h2
               className="text-2xl font-normal text-[#F4EFE3]"
@@ -383,7 +387,7 @@ export function MyCardClient() {
               Correct my details
             </h2>
             <div>
-              <label htmlFor="mc-name" className="block text-xs uppercase tracking-[0.14em] text-[#C8C2B4]">
+              <label htmlFor="mc-name" className="block text-xs uppercase tracking-[0.14em] text-[#D2CCBE]">
                 Full name
               </label>
               <input
@@ -391,11 +395,11 @@ export function MyCardClient() {
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-[2px] border border-[#F4EFE3]/20 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-3.5 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="mc-city" className="block text-xs uppercase tracking-[0.14em] text-[#C8C2B4]">
+              <label htmlFor="mc-city" className="block text-xs uppercase tracking-[0.14em] text-[#D2CCBE]">
                 City
               </label>
               <input
@@ -403,11 +407,11 @@ export function MyCardClient() {
                 type="text"
                 value={editCity}
                 onChange={(e) => setEditCity(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-[2px] border border-[#F4EFE3]/20 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-3.5 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               />
             </div>
             {bundle.member.ageGroup === "18_plus" && (
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#C8C2B4]">
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#D2CCBE]">
                 <input
                   type="checkbox"
                   checked={editCityVisible}
@@ -418,7 +422,7 @@ export function MyCardClient() {
               </label>
             )}
             <div>
-              <label htmlFor="mc-note" className="block text-xs uppercase tracking-[0.14em] text-[#C8C2B4]">
+              <label htmlFor="mc-note" className="block text-xs uppercase tracking-[0.14em] text-[#D2CCBE]">
                 Skills / help line
               </label>
               <input
@@ -426,7 +430,7 @@ export function MyCardClient() {
                 type="text"
                 value={editNote}
                 onChange={(e) => setEditNote(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-[2px] border border-[#F4EFE3]/20 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-[14px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-3.5 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               />
             </div>
             <Button type="submit" size="sm" loading={saving}>
@@ -434,7 +438,7 @@ export function MyCardClient() {
             </Button>
           </form>
 
-          <div className="rounded-[2px] border border-[#F4EFE3]/14 bg-[#0E1A20]/86 p-6 space-y-4">
+          <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-6 space-y-4">
             <h2
               className="text-2xl font-normal text-[#F4EFE3]"
               style={{ fontFamily: "var(--font-display)" }}
@@ -446,7 +450,7 @@ export function MyCardClient() {
               <div className="flex items-center justify-between gap-4 border-b border-[#F4EFE3]/10 pb-4">
                 <div>
                   <p className="text-sm font-medium text-[#F4EFE3]">Marketing updates</p>
-                  <p className="text-xs text-[#C8C2B4]">
+                  <p className="text-xs text-[#D2CCBE]">
                     {mktActive ? "Currently subscribed." : "Unsubscribed."}
                   </p>
                 </div>
@@ -459,16 +463,16 @@ export function MyCardClient() {
                 </Button>
               </div>
             ) : (
-              <p className="border-b border-[#F4EFE3]/10 pb-4 text-xs text-[#C8C2B4]">
-                Under-18 protection active: marketing emails disabled, phone/LinkedIn omitted, and public QR verification displays first name only.
+              <p className="border-b border-[#F4EFE3]/10 pb-4 text-xs text-[#D2CCBE]">
+                Under-18 protection active: marketing emails disabled, phone/LinkedIn omitted and public QR verification displays first name only.
               </p>
             )}
 
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-[#F4EFE3]">Delete my data</p>
-                <p className="text-xs text-[#C8C2B4]">
-                  Removes your profile and invalidates this card&apos;s QR code immediately.
+                <p className="text-xs text-[#D2CCBE]">
+                  Removes your profile and invalidates this card’s QR code immediately.
                 </p>
               </div>
               <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>

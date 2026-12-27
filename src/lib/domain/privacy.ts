@@ -15,7 +15,7 @@ export function getFirstNameOnly(fullName: string): string {
 }
 
 /**
- * Builds the strictly minimized public verification payload.
+ * Builds the strictly minimised public verification payload.
  * Never leaks email, phone, LinkedIn, skills, city, or joining month.
  */
 export function buildPublicVerifyView(
@@ -45,7 +45,7 @@ export function buildPublicVerifyView(
 }
 
 /**
- * Returns the city string to print on the card front, honoring opt-in & under-18 defaults.
+ * Returns the city string to print on the card front, honouring opt-in & under-18 defaults.
  */
 export function cardFrontCity(member: Pick<MemberRecord, "city" | "cityVisibleOnCard" | "ageGroup">): string | null {
   if (member.ageGroup === "under_18") return null;

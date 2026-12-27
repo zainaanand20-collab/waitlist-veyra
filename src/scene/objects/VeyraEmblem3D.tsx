@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { VEYRA_COLORS } from "@/design/tokens";
+import { MOTION_LAMBDA } from "@/lib/motion/tokens";
 import { sceneStore } from "../scene-store";
 
 interface VeyraEmblem3DProps {
@@ -12,8 +13,11 @@ interface VeyraEmblem3DProps {
 }
 
 /**
- * Precision-extruded 3D VEYRA "V" emblem:
- * Two straight beveled gold strokes (#C9A96B left, #EBE0A0 right) matching PDF p.5 spec.
+ * Precision-extruded 3D VEYRA "V" emblem (PDF p.5 straight-stroke geometry):
+ * - Left stroke: Primary Champagne Gold #C9A96B
+ * - Right stroke: Light Gold #EBE0A0
+ * - Upgraded V2 satin bevels + Flashlight grazing glint + clean exit during Reveal/Verify
+ *   so strokes never poke awkwardly out the top of cards or glass forms.
  */
 export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
   const groupRef = useRef<THREE.Group>(null);
@@ -21,7 +25,6 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
   const rightRef = useRef<THREE.Mesh>(null);
 
   const { leftGeo, rightGeo, leftMat, rightMat } = useMemo(() => {
-    // Left straight stroke converging down to (0, -1.05)
     const lShape = new THREE.Shape();
     lShape.moveTo(-0.98, 1.05);
     lShape.lineTo(-0.71, 1.05);
@@ -29,7 +32,6 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
     lShape.lineTo(-0.20, -1.05);
     lShape.closePath();
 
-    // Right straight stroke converging down to (0, -1.05)
     const rShape = new THREE.Shape();
     rShape.moveTo(0.71, 1.05);
     rShape.lineTo(0.98, 1.05);
@@ -40,10 +42,10 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
     const extrudeOpts: THREE.ExtrudeGeometryOptions = {
       depth: 0.14,
       bevelEnabled: true,
-      bevelSegments: 4,
+      bevelSegments: 6,
       steps: 1,
-      bevelSize: 0.022,
-      bevelThickness: 0.024,
+      bevelSize: 0.026,
+      bevelThickness: 0.028,
     };
 
     const lGeo = new THREE.ExtrudeGeometry(lShape, extrudeOpts);
@@ -56,20 +58,20 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
 
     const lMat = new THREE.MeshStandardMaterial({
       color: VEYRA_COLORS.gold,
-      metalness: 0.9,
-      roughness: 0.24,
-      emissive: new THREE.Color("#9A7837"),
-      emissiveIntensity: 0.36,
+      metalness: 0.88,
+      roughness: 0.28,
+      emissive: new THREE.Color("#8B6E35"),
+      emissiveIntensity: 0.24,
       transparent: true,
       opacity: 0,
     });
 
     const rMat = new THREE.MeshStandardMaterial({
       color: VEYRA_COLORS.goldLight,
-      metalness: 0.86,
-      roughness: 0.22,
-      emissive: new THREE.Color("#A89854"),
-      emissiveIntensity: 0.30,
+      metalness: 0.84,
+      roughness: 0.26,
+      emissive: new THREE.Color("#9B8A4A"),
+      emissiveIntensity: 0.20,
       transparent: true,
       opacity: 0,
     });
@@ -86,9 +88,9 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
     }
     if (normalMap) {
       leftMat.normalMap = normalMap;
-      leftMat.normalScale.set(0.08, 0.08);
+      leftMat.normalScale.set(0.11, 0.11);
       rightMat.normalMap = normalMap;
-      rightMat.normalScale.set(0.07, 0.07);
+      rightMat.normalScale.set(0.09, 0.09);
       leftMat.needsUpdate = true;
       rightMat.needsUpdate = true;
     }
@@ -109,62 +111,50 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
     if (!g) return;
 
     const ch = sceneStore.chapter;
-    const k = 1 - Math.exp(-5 * dt);
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const k = 1 - Math.exp(-MOTION_LAMBDA.enterOpacity * dt);
 
     let targetOpacity = 0;
     let targetX = 0;
-    let targetY = 0.05;
+    let targetY = 0.25;
     let targetZ = 0;
     let targetScale = 1;
-    let targetRotY = sceneStore.pointerX * 0.22;
-    const targetRotX = -sceneStore.pointerY * 0.10;
+    let targetRotY = sceneStore.pointerX * 0.2;
+    const targetRotX = -sceneStore.pointerY * 0.09;
 
     if (ch === "awakening") {
-      // Locks crisply once golden paths converge (0.38..0.68)
       const p = sceneStore.introProgress;
-      targetOpacity = THREE.MathUtils.smoothstep(p, 0.36, 0.62);
-      targetScale = THREE.MathUtils.lerp(0.86, 1.0, THREE.MathUtils.smoothstep(p, 0.36, 0.7));
+      targetOpacity = THREE.MathUtils.smoothstep(p, 0.26, 0.56);
+      targetScale = THREE.MathUtils.lerp(0.84, isMobile ? 0.62 : 0.98, THREE.MathUtils.smoothstep(p, 0.26, 0.68));
       targetX = 0;
-      targetY = 0.28;
+      targetY = isMobile ? 1.52 : 0.34;
     } else if (ch === "hero") {
-      targetOpacity = 0.94;
-      targetX = 1.75;
-      targetY = 0.12;
-      targetZ = 0.15;
-      targetScale = 0.88;
-      targetRotY = -0.26 + sceneStore.pointerX * 0.2;
+      targetOpacity = 0.98;
+      targetX = isMobile ? 0 : 1.78;
+      targetY = isMobile ? 1.72 : 0.1;
+      targetZ = isMobile ? -0.45 : 0.12;
+      targetScale = isMobile ? 0.52 : 0.92;
+      targetRotY = -0.22 + sceneStore.pointerX * 0.18;
     } else if (ch === "reveal") {
       const t = sceneStore.revealElapsed;
-      // Peaks sharply at 1.25..2.05s, dissolves smoothly as the card swings out
-      const fadeIn = THREE.MathUtils.smoothstep(t, 1.0, 1.55);
-      const fadeOut = 1 - THREE.MathUtils.smoothstep(t, 1.95, 2.55);
+      const fadeIn = THREE.MathUtils.smoothstep(t, 0.85, 1.35);
+      const fadeOut = 1 - THREE.MathUtils.smoothstep(t, 1.55, 2.05);
       targetOpacity = fadeIn * fadeOut;
-      targetScale = THREE.MathUtils.lerp(0.88, 1.18, THREE.MathUtils.smoothstep(t, 1.3, 2.4));
+      targetScale = THREE.MathUtils.lerp(0.88, 1.12, THREE.MathUtils.smoothstep(t, 1.0, 2.0));
       targetX = 0;
-      targetY = 0.08;
-      targetZ = 0.2;
-      targetRotY = -0.08 + sceneStore.pointerX * 0.1;
-    } else if (ch === "verify") {
-      targetOpacity = 0.22;
-      targetScale = 1.45;
-      targetZ = -2.2;
-      targetY = 0.15;
-    } else if (ch === "complete") {
-      targetOpacity = 0.09;
-      targetScale = 1.95;
-      targetZ = -3.4;
+      targetY = 0.12;
+      targetZ = 0.18;
+      targetRotY = -0.06 + sceneStore.pointerX * 0.08;
+    } else if (ch === "closing") {
+      targetOpacity = 0.16;
+      targetScale = 1.65;
+      targetZ = -2.8;
+      targetY = -0.15;
     } else {
       targetOpacity = 0;
     }
 
-    // Subtle mobile pull-center so hero V stays clearly above headline
-    if (typeof window !== "undefined" && window.innerWidth < 768 && ch === "hero") {
-      targetX = 0;
-      targetY = 1.62;
-      targetScale = 0.48;
-    }
-
-    const kFade = targetOpacity === 0 ? 1 - Math.exp(-14 * dt) : k;
+    const kFade = targetOpacity === 0 ? 1 - Math.exp(-MOTION_LAMBDA.exitOpacity * dt) : k;
     g.position.x = THREE.MathUtils.lerp(g.position.x, targetX, k);
     g.position.y = THREE.MathUtils.lerp(g.position.y, targetY, k);
     g.position.z = THREE.MathUtils.lerp(g.position.z, targetZ, k);
@@ -174,7 +164,7 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
 
     leftMat.opacity = THREE.MathUtils.lerp(leftMat.opacity, targetOpacity, kFade);
     rightMat.opacity = THREE.MathUtils.lerp(rightMat.opacity, targetOpacity, kFade);
-    if (targetOpacity === 0 && leftMat.opacity < 0.06) {
+    if (targetOpacity === 0 && leftMat.opacity < 0.05) {
       leftMat.opacity = 0;
       rightMat.opacity = 0;
     }
@@ -184,17 +174,22 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
     if (leftRef.current && rightRef.current) {
       const sep =
         ch === "awakening"
-          ? (1 - THREE.MathUtils.smoothstep(sceneStore.introProgress, 0.35, 0.68)) * 0.28
+          ? (1 - THREE.MathUtils.smoothstep(sceneStore.introProgress, 0.28, 0.66)) * 0.26
           : 0;
       leftRef.current.position.x = THREE.MathUtils.lerp(leftRef.current.position.x, -sep, k);
       rightRef.current.position.x = THREE.MathUtils.lerp(rightRef.current.position.x, sep, k);
     }
+
+    // Subtle Flashlight grazing warmth on hover
+    const proximity = 1 - Math.min(1, Math.hypot(sceneStore.pointerX - 0.35, sceneStore.pointerY) * 0.65);
+    leftMat.emissiveIntensity = 0.22 + proximity * 0.14;
+    rightMat.emissiveIntensity = 0.18 + proximity * 0.12;
   });
 
   return (
-    <group ref={groupRef} position={[0, 0.28, 0]} visible={false}>
-      <mesh ref={leftRef} geometry={leftGeo} material={leftMat} castShadow />
-      <mesh ref={rightRef} geometry={rightGeo} material={rightMat} castShadow />
+    <group ref={groupRef} position={[0, 0.34, 0]} visible={false}>
+      <mesh ref={leftRef} geometry={leftGeo} material={leftMat} />
+      <mesh ref={rightRef} geometry={rightGeo} material={rightMat} />
     </group>
   );
 }

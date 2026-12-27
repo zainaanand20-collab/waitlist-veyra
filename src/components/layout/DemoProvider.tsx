@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
 import type { DemoEmailMessage } from "@/lib/domain/types";
 import { demoRepo } from "@/lib/repo/demo-repo";
 
@@ -85,35 +86,38 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   }, [refreshEmails, notify]);
 
   return (
-    <DemoContext.Provider
-      value={{
-        offline: browserOffline || simulatedOffline,
-        simulatedOffline,
-        setSimulatedOffline,
-        inboxOpen,
-        setInboxOpen,
-        creditsOpen,
-        setCreditsOpen,
-        emails,
-        refreshEmails,
-        toast,
-        notify,
-        resetAllDemoData,
-        reducedMotion,
-        storeTick,
-      }}
-    >
-      {children}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-[60] max-w-sm rounded-[2px] border border-[#C9A96B]/45 bg-[#13232B] px-5 py-3 text-sm text-[#F4EFE3] shadow-2xl"
-        >
-          {toast}
-        </div>
-      )}
-    </DemoContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <DemoContext.Provider
+        value={{
+          offline: browserOffline || simulatedOffline,
+          simulatedOffline,
+          setSimulatedOffline,
+          inboxOpen,
+          setInboxOpen,
+          creditsOpen,
+          setCreditsOpen,
+          emails,
+          refreshEmails,
+          toast,
+          notify,
+          resetAllDemoData,
+          reducedMotion,
+          storeTick,
+        }}
+      >
+        {children}
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="veyra-glass-shell veyra-glass-teal-strong fixed bottom-6 right-6 z-[60] max-w-sm rounded-2xl px-5 py-3.5 text-sm text-[#F4EFE3]"
+          >
+            <span className="veyra-glass-refract-ring" aria-hidden="true" />
+            <span className="relative z-10">{toast}</span>
+          </div>
+        )}
+      </DemoContext.Provider>
+    </MotionConfig>
   );
 }
 

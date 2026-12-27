@@ -101,7 +101,7 @@ export function CardExportModal({
       open={open}
       onClose={onClose}
       title="Download Founding Card"
-      subtitle="Rendered deterministically via 2D Canvas (no WebGL artifacts, crisp typography & scannable QR)."
+      subtitle="Rendered deterministically via 2D Canvas (no WebGL artefacts, crisp typography and scannable QR)."
     >
       <div className="divide-y divide-[#F4EFE3]/10">
         {OPTIONS.map((opt) => (

@@ -605,7 +605,7 @@ export class DemoStorageRepository implements VeyraRepository {
   }
 
   async recordEvent(): Promise<void> {
-    // Prototype explicitly avoids behavioral tracking & external analytics.
+    // Prototype explicitly avoids behavioural tracking & external analytics.
   }
 
   async listAdminMembers(query?: AdminQuery): Promise<AdminMemberRow[]> {

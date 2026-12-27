@@ -9,6 +9,5 @@ next-env.d.ts
 playwright-report
 test-results
 qa-captures
-assets-source/textures/*.zip
-
+assets-source/
 .vercel

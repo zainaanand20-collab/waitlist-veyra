@@ -5,9 +5,9 @@ import { Button, Eyebrow } from "@/components/ui/primitives";
 
 export default function PrivacyNoticePage() {
   return (
-    <div className="bg-[#0E1A20] px-5 pt-28 pb-20 sm:px-8">
-      <article className="mx-auto max-w-[740px] rounded-[2px] border border-[#C9A96B]/30 bg-[#FAF7F0] p-7 sm:p-12 text-[#0E1A20]">
-        <div className="mb-6 rounded-[2px] border border-[#6E5420]/30 bg-[#EBE0A0]/40 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E5420]">
+    <div className="min-h-[100dvh] bg-[#0E1A20] px-5 pt-28 pb-20 sm:px-8">
+      <article className="mx-auto max-w-[760px] rounded-[28px] border border-[#C9A96B]/28 bg-[#FAF7F0] p-7 sm:p-12 text-[#0E1A20] shadow-[0_32px_80px_-28px_rgba(3,9,12,0.7)]">
+        <div className="mb-6 rounded-2xl border border-[#6E5420]/25 bg-[#EBE0A0]/45 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E5420]">
           {VEYRA_COPY.privacyDraftBanner}
         </div>
 
@@ -46,7 +46,7 @@ export default function PrivacyNoticePage() {
               2. Why we collect it
             </h2>
             <p className="mt-2">
-              To issue your numbered digital Founding Member Card, verify your email address, plan regional launch cohorts, and (only if you opt in separately) send launch updates. Waitlist membership does not constitute verified professional credentials.
+              To issue your numbered digital founding member card, verify your email address, plan regional launch cohorts, and (only if you opt in separately) send launch updates. Waitlist membership does not constitute verified professional credentials.
             </p>
           </section>
 
@@ -58,10 +58,10 @@ export default function PrivacyNoticePage() {
               3. Safety for younger members (under 18)
             </h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5">
-              <li>We save <code className="rounded bg-[#0E1A20]/8 px-1.5 py-0.5 text-sm">age_group</code> to enforce stricter defaults automatically.</li>
+              <li>We save your age group to enforce stricter defaults automatically.</li>
               <li>We do <strong>not</strong> collect phone numbers or LinkedIn profiles from under-18s.</li>
-              <li>The public QR verification page displays <strong>first name only</strong>, role, member number, and status.</li>
-              <li>We disable optional marketing updates and prohibit targeted ads or behavioral tracking for under-18 members.</li>
+              <li>The public QR verification page displays <strong>first name only</strong>, role, member number and status.</li>
+              <li>We disable optional marketing updates and prohibit targeted ads or behavioural tracking for under-18 members.</li>
               <li>
                 India’s verifiable parental-consent rule for under-18s is scheduled to apply from{" "}
                 <strong>{VEYRA_COPY.parentalConsentDeadline}</strong>. Before then, VEYRA will need verifiable parental consent for all under-18 accounts (including existing waitlist members) or delete their data.

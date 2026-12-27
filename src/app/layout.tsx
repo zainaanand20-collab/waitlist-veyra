@@ -38,7 +38,7 @@ const jost = Jost({
 export const metadata: Metadata = {
   title: "VEYRA — Where Experience Continues.",
   description:
-    "Founding waitlist and interactive membership card prototype connecting retired professionals with students, founders, and small businesses.",
+    "Founding waitlist and interactive membership card prototype connecting retired professionals with students, founders and small businesses.",
 };
 
 export const viewport: Viewport = {

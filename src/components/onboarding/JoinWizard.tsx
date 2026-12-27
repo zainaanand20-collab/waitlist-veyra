@@ -10,13 +10,11 @@ import {
   SKILL_TAG_OPTIONS,
   VEYRA_COPY,
 } from "@/design/tokens";
-import type {
-  AgeGroup,
-  ExperienceRange,
-  MemberRole,
-} from "@/lib/domain/types";
+import { ROLE_LABELS, type AgeGroup, type ExperienceRange, type MemberRole } from "@/lib/domain/types";
+import { MOTION_EASE } from "@/lib/motion/tokens";
 import { demoRepo } from "@/lib/repo/demo-repo";
 import { sceneStore } from "@/scene/scene-store";
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, Eyebrow, StatusBadge } from "@/components/ui/primitives";
 import { useDemo } from "@/components/layout/DemoProvider";
 
@@ -66,7 +64,7 @@ const STEPS = [
   "Review & consent",
 ] as const;
 
-/** Signature converging-V progress rule (PDF p.3) */
+/** Signature converging-V liquid progress curve (PDF p.3) */
 function VProgressLine({ step, total }: { step: number; total: number }) {
   const pct = (step + 1) / total;
   const span = 1 - pct;
@@ -79,42 +77,55 @@ function VProgressLine({ step, total }: { step: number; total: number }) {
       aria-label={`Step ${step + 1} of ${total}: ${STEPS[step]}`}
       className="mb-8"
     >
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em]">
+      <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em]">
         <span className="text-[#EBE0A0]">
           Step {step + 1} of {total} · {STEPS[step]}
         </span>
-        <span className="text-[#C8C2B4] tabular-nums">
+        <span className="text-[#D2CCBE] tabular-nums">
           {Math.round(pct * 100)}%
         </span>
       </div>
       <svg
-        viewBox="0 0 400 22"
-        className="h-5 w-full"
+        viewBox="0 0 400 28"
+        className="h-7 w-full"
         fill="none"
         aria-hidden="true"
       >
+        <defs>
+          <linearGradient id="vProgLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#C9A96B" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#EBE0A0" />
+          </linearGradient>
+          <linearGradient id="vProgRight" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#EBE0A0" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#C9A96B" />
+          </linearGradient>
+        </defs>
         <path
-          d="M0 3 L200 19 L400 3"
+          d="M6 4 Q 104 12, 200 23 Q 296 12, 394 4"
           stroke="rgba(244,239,227,0.14)"
-          strokeWidth="1.5"
+          strokeWidth="2"
+          strokeLinecap="round"
         />
         <line
-          x1={span * 200}
-          y1={3 + span * 16}
+          x1={6 + span * 194}
+          y1={4 + span * 19}
           x2="200"
-          y2="19"
-          stroke="#C9A96B"
-          strokeWidth="2.5"
+          y2="23"
+          stroke="url(#vProgLeft)"
+          strokeWidth="2.8"
+          strokeLinecap="round"
         />
         <line
-          x1={400 - span * 200}
-          y1={3 + span * 16}
+          x1={394 - span * 194}
+          y1={4 + span * 19}
           x2="200"
-          y2="19"
-          stroke="#EBE0A0"
-          strokeWidth="2.5"
+          y2="23"
+          stroke="url(#vProgRight)"
+          strokeWidth="2.8"
+          strokeLinecap="round"
         />
-        <circle cx="200" cy="19" r={pct >= 1 ? 4 : 2.5} fill="#EBE0A0" />
+        <circle cx="200" cy="23" r={pct >= 1 ? 5 : 3} fill="#EBE0A0" />
       </svg>
     </div>
   );
@@ -262,7 +273,7 @@ export function JoinWizard() {
         errs.privacyConsent =
           "Please read and accept the privacy notice to continue.";
       if (!draft.botCheckPassed)
-        errs.botCheckPassed = "Please complete the simulated verification check.";
+        errs.botCheckPassed = "Please tick the simulated verification check.";
     }
 
     setFieldErrors(errs);
@@ -341,140 +352,137 @@ export function JoinWizard() {
   };
 
   const inputCls =
-    "min-h-[48px] w-full rounded-[2px] border border-[#F4EFE3]/20 bg-[#0E1A20]/85 px-4 text-[16px] text-[#F4EFE3] placeholder:text-[#C8C2B4]/55 focus:border-[#C9A96B] focus:outline-none";
+    "min-h-[48px] w-full rounded-[16px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-4 text-[16px] text-[#F4EFE3] placeholder:text-[#A9B4B8]/65 focus:border-[#C9A96B] focus:outline-none transition-colors";
 
   const tags = SKILL_TAG_OPTIONS[draft.role];
 
   return (
-    <div className="mx-auto flex min-h-[100svh] max-w-2xl flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+    <div className="mx-auto flex min-h-[100dvh] max-w-2xl flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <Eyebrow>Chapter V · Founding Waitlist</Eyebrow>
         <StatusBadge tone="demo">Synthetic Demo · No Real Data</StatusBadge>
       </div>
 
       <h1
-        className="text-[clamp(2.25rem,4.5vw,3.3rem)] font-normal leading-[1.06] text-[#F4EFE3]"
+        className="text-[clamp(2.25rem,4.5vw,3.35rem)] font-normal leading-[1.06] text-[#F4EFE3]"
         style={{ fontFamily: "var(--font-display)" }}
       >
         {VEYRA_COPY.formTitle}
       </h1>
-      <p className="mt-2 text-sm text-[#C8C2B4]">
+      <p className="mt-2 text-sm text-[#D2CCBE]">
         We never collect government IDs or bank details on the waitlist.
       </p>
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="mt-8 rounded-[2px] border border-[#F4EFE3]/14 bg-[#0E1A20]/84 p-6 sm:p-8 backdrop-blur-[3px]"
-      >
-        <VProgressLine step={step} total={STEPS.length} />
+      <GlassSurface preset="teal-strong" radius={28} bevelDepth={20} refractScale={24} aberration={2} className="mt-7 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} noValidate>
+          <VProgressLine step={step} total={STEPS.length} />
 
-        {formError && (
-          <div
-            role="alert"
-            className="mb-6 flex flex-col gap-2 rounded-[2px] border border-[#E08E79]/45 bg-[#8F2F20]/22 p-4 text-sm text-[#F4EFE3]"
-          >
-            <div className="flex items-start gap-2.5">
-              {formError.code === "offline" ? (
-                <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-[#E08E79]" />
-              ) : (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E08E79]" />
-              )}
-              <span>{formError.message}</span>
-            </div>
-            {formError.code === "duplicate_email" && (
-              <div className="pl-6">
-                <Link
-                  href={`/my-card?email=${encodeURIComponent(draft.email)}`}
-                  className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EBE0A0] underline"
-                >
-                  Retrieve my existing card →
-                </Link>
+          {formError && (
+            <div
+              role="alert"
+              className="mb-6 flex flex-col gap-2 rounded-2xl border border-[#E89A86]/45 bg-[#8F2F20]/25 p-4 text-sm text-[#F4EFE3]"
+            >
+              <div className="flex items-start gap-2.5">
+                {formError.code === "offline" ? (
+                  <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-[#E89A86]" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E89A86]" />
+                )}
+                <span>{formError.message}</span>
               </div>
-            )}
-          </div>
-        )}
+              {formError.code === "duplicate_email" && (
+                <div className="pl-6">
+                  <Link
+                    href={`/my-card?email=${encodeURIComponent(draft.email)}`}
+                    className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EBE0A0] underline"
+                  >
+                    Access my card →
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6"
-          >
-            {/* STEP 1 — ROLE & AGE GROUP */}
-            {step === 0 && (
-              <>
-                <fieldset>
-                  <legend className="text-sm font-medium text-[#F4EFE3]">
-                    I am joining as a…
-                  </legend>
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {VEYRA_COPY.audiences.map((aud) => {
-                      const active = draft.role === aud.id;
-                      return (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.24, ease: MOTION_EASE.standard }}
+              className="space-y-6"
+            >
+              {/* STEP 1 — ROLE & AGE GROUP (C-01 singular labels!) */}
+              {step === 0 && (
+                <>
+                  <fieldset>
+                    <legend className="text-sm font-medium text-[#F4EFE3]">
+                      I am joining as a…
+                    </legend>
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {VEYRA_COPY.audiences.map((aud) => {
+                        const active = draft.role === aud.id;
+                        return (
+                          <button
+                            key={aud.id}
+                            type="button"
+                            onClick={() => update("role", aud.id)}
+                            aria-pressed={active}
+                            className={`min-h-[68px] rounded-[20px] border p-4 text-left transition-all duration-200 cursor-pointer active:scale-[0.985] ${
+                              active
+                                ? "border-[#C9A96B]/85 bg-[#C9A96B]/18 shadow-[inset_0_1px_0_rgba(255,250,230,0.22)]"
+                                : "border-[#F4EFE3]/16 bg-[#13232B]/55 hover:border-[#F4EFE3]/35"
+                            }`}
+                          >
+                            <span className="block text-sm font-semibold text-[#F4EFE3]">
+                              {ROLE_LABELS[aud.id]}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#D2CCBE]">
+                              {aud.cardEdition}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="border-t border-[#F4EFE3]/10 pt-5">
+                    <legend className="text-sm font-medium text-[#F4EFE3]">
+                      Age group
+                    </legend>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      {(
+                        [
+                          { id: "18_plus", label: "18 or older" },
+                          { id: "under_18", label: "Under 18" },
+                        ] as const
+                      ).map((opt) => (
                         <button
-                          key={aud.id}
+                          key={opt.id}
                           type="button"
-                          onClick={() => update("role", aud.id)}
-                          aria-pressed={active}
-                          className={`min-h-[64px] rounded-[2px] border p-4 text-left transition-colors cursor-pointer ${
-                            active
-                              ? "border-[#C9A96B] bg-[#C9A96B]/16"
-                              : "border-[#F4EFE3]/16 bg-[#13232B]/70 hover:border-[#F4EFE3]/35"
+                          onClick={() => update("ageGroup", opt.id)}
+                          aria-pressed={draft.ageGroup === opt.id}
+                          className={`min-h-[48px] rounded-full border px-4 text-sm font-medium transition-all duration-200 cursor-pointer ${
+                            draft.ageGroup === opt.id
+                              ? "border-[#C9A96B]/80 bg-[#C9A96B]/18 text-[#EBE0A0]"
+                              : "border-[#F4EFE3]/16 bg-[#13232B]/55 text-[#D2CCBE] hover:border-[#F4EFE3]/35"
                           }`}
                         >
-                          <span className="block text-sm font-semibold text-[#F4EFE3]">
-                            {aud.label}
-                          </span>
-                          <span className="mt-0.5 block text-xs text-[#C8C2B4]">
-                            {aud.cardEdition}
-                          </span>
+                          {opt.label}
                         </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-
-                <fieldset className="border-t border-[#F4EFE3]/10 pt-5">
-                  <legend className="text-sm font-medium text-[#F4EFE3]">
-                    Age group
-                  </legend>
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    {(
-                      [
-                        { id: "18_plus", label: "18 or older" },
-                        { id: "under_18", label: "Under 18" },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => update("ageGroup", opt.id)}
-                        aria-pressed={draft.ageGroup === opt.id}
-                        className={`min-h-[48px] rounded-[2px] border px-4 text-sm font-medium transition-colors cursor-pointer ${
-                          draft.ageGroup === opt.id
-                            ? "border-[#C9A96B] bg-[#C9A96B]/16 text-[#EBE0A0]"
-                            : "border-[#F4EFE3]/16 bg-[#13232B]/70 text-[#C8C2B4] hover:border-[#F4EFE3]/35"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                  {draft.ageGroup === "under_18" && (
-                    <div className="mt-3 flex items-start gap-2.5 rounded-[2px] border border-[#3B778C]/45 bg-[#1F4A5A]/28 p-3.5 text-xs leading-relaxed text-[#F4EFE3]/90">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8EC5B6]" />
-                      <span>
-                        Younger members can join today. We skip phone and LinkedIn collection, suppress behavioral tracking, show <strong>first name only</strong> on the public verify page, and hide city on the card front. Verifiable parental consent will be required before <strong>{VEYRA_COPY.parentalConsentDeadline}</strong>.
-                      </span>
+                      ))}
                     </div>
-                  )}
-                </fieldset>
-              </>
-            )}
+                    {draft.ageGroup === "under_18" && (
+                      <div className="mt-3.5 flex items-start gap-2.5 rounded-2xl border border-[#3B778C]/45 bg-[#1F4A5A]/30 p-3.5 text-xs leading-relaxed text-[#F4EFE3]/92">
+                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8EC5B6]" />
+                        <span>
+                          Younger members can join today. We skip phone and LinkedIn collection, suppress behavioural tracking, show <strong>first name only</strong> on the public verify page and hide city on the card front. Verifiable parental consent will be required before <strong>{VEYRA_COPY.parentalConsentDeadline}</strong>.
+                        </span>
+                      </div>
+                    )}
+                  </fieldset>
+                </>
+              )}
 
             {/* STEP 2 — IDENTITY & LOCATION */}
             {step === 1 && (
@@ -596,7 +604,7 @@ export function JoinWizard() {
                           type="button"
                           onClick={() => toggleTag(tag)}
                           aria-pressed={active}
-                          className={`min-h-[40px] rounded-[2px] border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
                             active
                               ? "border-[#C9A96B] bg-[#C9A96B]/20 text-[#EBE0A0]"
                               : "border-[#F4EFE3]/18 bg-[#13232B]/70 text-[#C8C2B4] hover:border-[#F4EFE3]/40"
@@ -650,7 +658,7 @@ export function JoinWizard() {
                           type="button"
                           onClick={() => update("experienceRange", rng)}
                           aria-pressed={draft.experienceRange === rng}
-                          className={`min-h-[46px] rounded-[2px] border text-sm font-medium tabular-nums transition-colors cursor-pointer ${
+                          className={`min-h-[46px] rounded-full border text-sm font-medium tabular-nums transition-colors cursor-pointer ${
                             draft.experienceRange === rng
                               ? "border-[#C9A96B] bg-[#C9A96B]/20 text-[#EBE0A0]"
                               : "border-[#F4EFE3]/18 bg-[#13232B]/70 text-[#C8C2B4] hover:border-[#F4EFE3]/38"
@@ -716,7 +724,7 @@ export function JoinWizard() {
             {/* STEP 5 — REVIEW & SEPARATED CONSENTS */}
             {step === 4 && (
               <div className="space-y-5 font-sans">
-                <div className="rounded-[2px] border border-[#F4EFE3]/12 bg-[#13232B]/70 p-4 text-sm">
+                <div className="rounded-2xl border border-[#F4EFE3]/12 bg-[#13232B]/65 p-4 text-sm">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span className="font-medium text-[#F4EFE3]">{draft.name}</span>
                     <span className="text-xs uppercase tracking-[0.14em] text-[#EBE0A0]">
@@ -776,7 +784,7 @@ export function JoinWizard() {
 
                 {/* Simulated bot protection gate */}
                 <div className="border-t border-[#F4EFE3]/10 pt-4">
-                  <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[2px] border border-[#3B778C]/40 bg-[#1F4A5A]/22 px-4 py-2 text-xs text-[#F4EFE3]">
+                  <label className="flex min-h-[46px] cursor-pointer items-center gap-3 rounded-2xl border border-[#3B778C]/42 bg-[#1F4A5A]/24 px-4 py-2 text-xs text-[#F4EFE3]">
                     <input
                       id="bot-check"
                       type="checkbox"
@@ -819,13 +827,14 @@ export function JoinWizard() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           ) : (
-            <Button type="submit" size="lg" loading={submitting}>
+            <Button type="submit" size="lg" loading={submitting} magnetic>
               {VEYRA_COPY.formSubmit}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           )}
         </div>
       </form>
+      </GlassSurface>
     </div>
   );
 }

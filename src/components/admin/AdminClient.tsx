@@ -132,15 +132,15 @@ export function AdminClient() {
         </div>
 
         {/* Minimal operational counters (no fake growth charts!) */}
-        <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#F4EFE3]/10 border border-[#F4EFE3]/10">
+        <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             { label: "Total Demo Rows", value: allRows.length },
             { label: "Active Cards", value: activeCount },
             { label: "Revoked Cards", value: revokedCount },
             { label: "Under-18 (Pending 2027)", value: minorCount },
           ].map((stat) => (
-            <div key={stat.label} className="bg-[#13232B] px-5 py-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C8C2B4]">
+            <div key={stat.label} className="veyra-glass-adaptive rounded-[20px] px-5 py-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2CCBE]">
                 {stat.label}
               </p>
               <p
@@ -191,14 +191,14 @@ export function AdminClient() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search name, email, VYR-…"
                   aria-label="Search members"
-                  className="min-h-[44px] w-full rounded-[2px] border border-[#F4EFE3]/18 bg-[#13232B] pl-9 pr-3 text-sm text-[#F4EFE3] placeholder:text-[#C8C2B4]/60 focus:border-[#C9A96B] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-full border border-[#F4EFE3]/18 bg-[#13232B]/85 pl-10 pr-4 text-sm text-[#F4EFE3] placeholder:text-[#A9B4B8]/70 focus:border-[#C9A96B] focus:outline-none"
                 />
               </div>
               <select
                 aria-label="Filter by role"
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as MemberRole | "all")}
-                className="min-h-[44px] rounded-[2px] border border-[#F4EFE3]/18 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="min-h-[44px] rounded-full border border-[#F4EFE3]/18 bg-[#13232B]/85 px-4 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               >
                 <option value="all">All roles</option>
                 <option value="professional">Professional</option>
@@ -210,7 +210,7 @@ export function AdminClient() {
                 aria-label="Filter by status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as MemberStatus | "all")}
-                className="min-h-[44px] rounded-[2px] border border-[#F4EFE3]/18 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="min-h-[44px] rounded-full border border-[#F4EFE3]/18 bg-[#13232B]/85 px-4 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               >
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
@@ -221,7 +221,7 @@ export function AdminClient() {
                 aria-label="Filter by age group"
                 value={ageFilter}
                 onChange={(e) => setAgeFilter(e.target.value as AgeGroup | "all")}
-                className="min-h-[44px] rounded-[2px] border border-[#F4EFE3]/18 bg-[#13232B] px-3 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
+                className="min-h-[44px] rounded-full border border-[#F4EFE3]/18 bg-[#13232B]/85 px-4 text-sm text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
               >
                 <option value="all">All age groups</option>
                 <option value="18_plus">18+</option>
@@ -251,7 +251,7 @@ export function AdminClient() {
                   }
                 />
               ) : (
-                <div className="overflow-x-auto rounded-[2px] border border-[#F4EFE3]/12">
+                <div className="overflow-x-auto rounded-[20px] border border-[#F4EFE3]/12 bg-[#0E1A20]/90">
                   <table className="w-full min-w-[760px] text-left font-sans text-sm">
                     <thead className="border-b border-[#F4EFE3]/12 bg-[#13232B] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C8C2B4]">
                       <tr>
@@ -324,7 +324,7 @@ export function AdminClient() {
                                   <button
                                     type="button"
                                     onClick={() => void handleToggleRevoke(row)}
-                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-[2px] border border-[#F4EFE3]/18 px-2.5 text-xs text-[#F4EFE3] hover:border-[#C9A96B] cursor-pointer"
+                                    className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-[#F4EFE3]/18 px-3 text-xs text-[#F4EFE3] hover:border-[#C9A96B] cursor-pointer"
                                   >
                                     {isRevoked ? (
                                       <>
@@ -340,7 +340,7 @@ export function AdminClient() {
                                 <button
                                   type="button"
                                   onClick={() => setSelected(row)}
-                                  className="inline-flex min-h-[36px] items-center rounded-[2px] border border-[#F4EFE3]/18 px-2.5 text-xs text-[#EBE0A0] hover:border-[#C9A96B] cursor-pointer"
+                                  className="inline-flex min-h-[38px] items-center rounded-full border border-[#F4EFE3]/18 px-3 text-xs text-[#EBE0A0] hover:border-[#C9A96B] cursor-pointer"
                                 >
                                   Details
                                 </button>
@@ -356,7 +356,7 @@ export function AdminClient() {
             </div>
           </>
         ) : (
-          <div className="mt-6 divide-y divide-[#F4EFE3]/10 rounded-[2px] border border-[#F4EFE3]/12 bg-[#13232B]/40">
+          <div className="mt-6 divide-y divide-[#F4EFE3]/10 rounded-[20px] border border-[#F4EFE3]/12 bg-[#13232B]/45">
             {logs.length === 0 ? (
               <p className="p-8 text-center text-sm text-[#C8C2B4]">
                 No activity recorded yet.

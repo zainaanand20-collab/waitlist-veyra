@@ -12,12 +12,14 @@
   --color-gold-light: #EBE0A0;
   --color-gold-muted: #9F834E;
   --color-ivory: #F4EFE3;
-  --color-ivory-muted: #C8C2B4;
+  --color-ivory-muted: #D2CCBE;
+  --color-text-muted: #A9B4B8;
   --color-ivory-paper: #FAF7F0;
   --color-ivory-edge: #E6DEC9;
+  --color-ivory-clearing: #F0E9DA;
   --color-active-dark: #8EC5B6;
   --color-active-light: #184E43;
-  --color-error-dark: #E08E79;
+  --color-error-dark: #E89A86;
   --color-error-light: #8F2F20;
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
@@ -27,12 +29,16 @@
 
   --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-convergence: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-liquid: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
   color-scheme: dark;
   background-color: #0E1A20;
   color: #F4EFE3;
+  --glass-specular-color: rgba(235, 224, 160, 0.28);
+  --glass-rim-top: rgba(244, 239, 227, 0.28);
+  --glass-rim-bottom: rgba(201, 169, 107, 0.16);
 }
 
 html {
@@ -46,86 +52,232 @@ body {
   color: #F4EFE3;
   font-family: var(--font-manrope), system-ui, sans-serif;
   overflow-x: clip;
-  min-height: 100svh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: rgba(201, 169, 107, 0.32);
+  background-color: rgba(201, 169, 107, 0.34);
   color: #F4EFE3;
 }
 
-/* Crisp WCAG-compliant keyboard focus ring */
+/* Crisp WCAG 2.2 AA focus rings (dark & ivory contexts) */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid #EBE0A0;
   outline-offset: 3px;
 }
-
-/* Subtle luxury hairline borders */
-.veyra-hairline-t {
-  border-top: 1px solid rgba(244, 239, 227, 0.12);
-}
-.veyra-hairline-b {
-  border-bottom: 1px solid rgba(244, 239, 227, 0.12);
-}
-.veyra-hairline-all {
-  border: 1px solid rgba(244, 239, 227, 0.13);
-}
-.veyra-hairline-gold {
-  border: 1px solid rgba(201, 169, 107, 0.38);
+[data-surface="ivory"] :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #1F4A5A;
 }
 
-/* Editorial legible text scrim over WebGL canvas */
+/* Editorial feathered directional scrims over WebGL canvas */
 .veyra-scrim-left {
   background: linear-gradient(
     90deg,
-    rgba(9, 17, 22, 0.88) 0%,
-    rgba(14, 26, 32, 0.62) 48%,
-    rgba(14, 26, 32, 0) 100%
+    rgba(9, 17, 22, 0.82) 0%,
+    rgba(14, 26, 32, 0.56) 44%,
+    rgba(14, 26, 32, 0) 86%
   );
 }
 
 .veyra-scrim-bottom {
   background: linear-gradient(
     0deg,
-    rgba(9, 17, 22, 0.94) 0%,
-    rgba(14, 26, 32, 0.72) 55%,
+    rgba(9, 17, 22, 0.90) 0%,
+    rgba(14, 26, 32, 0.72) 48%,
+    rgba(14, 26, 32, 0.12) 78%,
     rgba(14, 26, 32, 0) 100%
   );
 }
 
-/* Tactile CTA sheen sweep (purely on hover) */
+/* Tactile champagne-gold liquid pill CTA */
 .veyra-cta-gold {
   position: relative;
   overflow: hidden;
-  background-color: #C9A96B;
+  background: linear-gradient(155deg, #DAC084 0%, #C9A96B 55%, #B89656 100%);
   color: #0E1A20;
-  transition: background-color 240ms var(--ease-architectural),
-    transform 240ms var(--ease-architectural);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 228, 0.55),
+    inset 0 -1px 0 rgba(120, 88, 34, 0.28),
+    0 12px 32px -12px rgba(201, 169, 107, 0.42);
+  transition:
+    filter 220ms var(--ease-architectural),
+    box-shadow 260ms var(--ease-architectural),
+    transform 120ms var(--ease-architectural);
 }
 .veyra-cta-gold::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 250, 224, 0.55) 50%,
-    transparent 80%
+    112deg,
+    transparent 18%,
+    rgba(255, 251, 232, 0.58) 48%,
+    transparent 78%
   );
-  transform: translateX(-120%);
-  transition: transform 640ms var(--ease-convergence);
+  transform: translateX(-125%);
+  transition: transform 680ms var(--ease-convergence);
   pointer-events: none;
 }
 .veyra-cta-gold:hover {
-  background-color: #D8BA7F;
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 236, 0.72),
+    inset 0 -1px 0 rgba(120, 88, 34, 0.30),
+    0 16px 38px -12px rgba(201, 169, 107, 0.52);
 }
 .veyra-cta-gold:hover::after {
-  transform: translateX(120%);
+  transform: translateX(125%);
 }
 .veyra-cta-gold:active {
-  transform: translateY(1px);
+  transform: scale(0.975);
+}
+
+/* ============================================================================
+ * VEYRA V2 — Authentic Liquid Glass Surface System (HTML/Optical Fallback Stack)
+ * Paired with LG-01 WebGL SDF refraction lens on capable devices.
+ * Text ALWAYS renders in sibling DOM nodes above optical refraction layers.
+ * ============================================================================ */
+
+.veyra-glass-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    background-color 380ms var(--ease-liquid),
+    border-color 300ms var(--ease-architectural),
+    box-shadow 360ms var(--ease-architectural);
+}
+
+/* LG-02: Tinted Teal Optical Glass (nav, selectors, forms, reveal dock) */
+.veyra-glass-teal {
+  background: linear-gradient(
+    155deg,
+    rgba(28, 66, 80, 0.54) 0%,
+    rgba(13, 28, 36, 0.68) 100%
+  );
+  border: 1px solid rgba(244, 239, 227, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.24),
+    inset 0 -1px 0 rgba(201, 169, 107, 0.14),
+    inset 1px 0 0 rgba(244, 239, 227, 0.08),
+    0 24px 60px -22px rgba(3, 9, 12, 0.66);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+
+.veyra-glass-teal-strong {
+  background: linear-gradient(
+    160deg,
+    rgba(20, 48, 59, 0.72) 0%,
+    rgba(11, 22, 28, 0.84) 100%
+  );
+  border: 1px solid rgba(244, 239, 227, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.22),
+    inset 0 -1px 0 rgba(201, 169, 107, 0.14),
+    0 28px 68px -24px rgba(3, 9, 12, 0.72);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+
+/* LG-03: Ivory Optical Glass (Ch 4 ivory clearing & light adaptive nav) */
+.veyra-glass-ivory {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 252, 245, 0.76) 0%,
+    rgba(238, 230, 212, 0.68) 100%
+  );
+  border: 1px solid rgba(14, 26, 32, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 -1px 0 rgba(31, 74, 90, 0.08),
+    0 18px 44px -18px rgba(14, 26, 32, 0.18);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+}
+
+/* LG-04: Functional Adaptive Glass (low overhead controls, mobile, admin) */
+.veyra-glass-adaptive {
+  background: rgba(14, 28, 35, 0.66);
+  border: 1px solid rgba(244, 239, 227, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.18),
+    0 12px 32px -14px rgba(4, 10, 14, 0.56);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+}
+
+.veyra-glass-adaptive-ivory {
+  background: rgba(244, 239, 227, 0.80);
+  border: 1px solid rgba(14, 26, 32, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 10px 26px -12px rgba(14, 26, 32, 0.16);
+  backdrop-filter: blur(12px) saturate(115%);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+}
+
+/* Chromium-only SVG bezel refraction layer (masked strictly to outer edge rim) */
+.veyra-glass-refract-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  padding: 2px;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 240, 0.34) 0%,
+    rgba(59, 119, 140, 0.12) 45%,
+    rgba(201, 169, 107, 0.24) 100%
+  );
+  opacity: 0.72;
+}
+
+@supports (backdrop-filter: url(#veyra-bezel-refract)) {
+  .veyra-glass-edge-svg {
+    backdrop-filter: blur(18px) saturate(135%) url(#veyra-bezel-refract);
+  }
+}
+
+/* Pointer-tracked soft specular highlight layer */
+.veyra-glass-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(235, 224, 160, 0.16),
+    rgba(244, 239, 227, 0.04) 40%,
+    transparent 72%
+  );
+  opacity: var(--spec-op, 0);
+  transition: opacity 280ms var(--ease-architectural);
+}
+
+/* Curved liquid loading sheen inside glass rim */
+@keyframes veyraRimSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.veyra-glass-loading::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #EBE0A0, transparent);
+  animation: veyraRimSweep 1.8s var(--ease-liquid) infinite;
 }
 
 /* Custom subtle scrollbars */
@@ -137,13 +289,45 @@ body {
   background: #091116;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(201, 169, 107, 0.28);
+  background: rgba(201, 169, 107, 0.30);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 169, 107, 0.48);
+  background: rgba(201, 169, 107, 0.52);
 }
 
-/* Honor reduced motion globally */
+/* Soft curved organic transition mask between dark and ivory narrative beats */
+.veyra-ivory-clearing {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 48, 59, 0) 0%,
+    rgba(201, 169, 107, 0.14) 8%,
+    rgba(240, 233, 218, 0.96) 20%,
+    #F0E9DA 32%,
+    #F0E9DA 72%,
+    rgba(201, 169, 107, 0.18) 88%,
+    rgba(14, 26, 32, 0) 100%
+  );
+}
+
+/* Honour reduced transparency globally */
+@media (prefers-reduced-transparency: reduce) {
+  .veyra-glass-teal,
+  .veyra-glass-teal-strong,
+  .veyra-glass-adaptive {
+    background: rgba(14, 26, 32, 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .veyra-glass-ivory,
+  .veyra-glass-adaptive-ivory {
+    background: rgba(244, 239, 227, 0.97) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Honour reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

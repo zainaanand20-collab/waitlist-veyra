@@ -4,7 +4,7 @@ import { Button, Eyebrow } from "@/components/ui/primitives";
 export default function NotFound() {
   return (
     <div className="flex min-h-[80svh] items-center justify-center px-6 pt-24 pb-16">
-      <div className="max-w-lg border-t border-b border-[#C9A96B]/30 py-12 text-center">
+      <div className="veyra-glass-shell veyra-glass-teal max-w-lg rounded-[28px] px-8 py-12 text-center">
         <Eyebrow>404 · Page Not Found</Eyebrow>
         <h1
           className="mt-3 text-4xl text-[#F4EFE3]"

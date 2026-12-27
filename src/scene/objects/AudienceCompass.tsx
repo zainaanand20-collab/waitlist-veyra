@@ -15,12 +15,9 @@ const ROLE_ANGLES: Record<MemberRole, number> = {
 };
 
 /**
- * Distinct Chapter 3 visual identity (NO knot repetition!):
- * An architectural 4-node Orbital Compass presenting bespoke sculptural forms for:
- * - Professionals: stacked machined gold stratum discs (decades of depth)
- * - Students: vertical faceted ivory prism (emerging clarity)
- * - Founders: interlocked dual gold + teal orbital rings (momentum & alignment)
- * - Small Businesses: grounded triple-arch architectural bridge (durable enterprise)
+ * Distinct Chapter 3 sculptural compass (zero knot repetition!):
+ * V2 fixes: lifted emissive fill prevents muddy brown shadows on gold strata discs,
+ * and Student octahedron now reads crisp luminous Ivory #F4EFE3 (not peach!).
  */
 export function AudienceCompass({
   roughnessMap,
@@ -32,38 +29,45 @@ export function AudienceCompass({
 
   const mats = useMemo(() => {
     const gold = new THREE.MeshStandardMaterial({
-      color: VEYRA_COLORS.gold,
-      metalness: 0.92,
-      roughness: 0.30,
+      color: "#D6B778",
+      emissive: new THREE.Color("#6B5329"),
+      emissiveIntensity: 0.22,
+      metalness: 0.84,
+      roughness: 0.34,
       transparent: true,
       opacity: 0,
     });
     const goldLight = new THREE.MeshStandardMaterial({
       color: VEYRA_COLORS.goldLight,
-      metalness: 0.88,
-      roughness: 0.28,
+      emissive: new THREE.Color("#7B6F3E"),
+      emissiveIntensity: 0.18,
+      metalness: 0.78,
+      roughness: 0.30,
       transparent: true,
       opacity: 0,
     });
     const teal = new THREE.MeshStandardMaterial({
-      color: VEYRA_COLORS.teal,
-      metalness: 0.72,
-      roughness: 0.35,
+      color: "#2D6C82",
+      emissive: new THREE.Color(VEYRA_COLORS.teal),
+      emissiveIntensity: 0.26,
+      metalness: 0.62,
+      roughness: 0.36,
       transparent: true,
       opacity: 0,
     });
+    // Clean neutral ivory (zero warm peach shift!)
     const ivory = new THREE.MeshStandardMaterial({
-      color: "#DBD3C0",
+      color: "#ECEAE4",
+      emissive: new THREE.Color("#C7D4D6"),
+      emissiveIntensity: 0.20,
       metalness: 0.08,
-      roughness: 0.55,
-      emissive: new THREE.Color(VEYRA_COLORS.tealRim),
-      emissiveIntensity: 0.02,
+      roughness: 0.44,
       transparent: true,
       opacity: 0,
     });
     const ring = new THREE.MeshStandardMaterial({
-      color: VEYRA_COLORS.goldMuted,
-      metalness: 0.85,
+      color: VEYRA_COLORS.gold,
+      metalness: 0.75,
       roughness: 0.45,
       transparent: true,
       opacity: 0,
@@ -84,23 +88,23 @@ export function AudienceCompass({
     };
   }, [mats]);
 
-  useFrame((state, rawDt) => {
+  useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const root = rootRef.current;
     const wheel = wheelRef.current;
     if (!root || !wheel) return;
 
     const active = sceneStore.chapter === "audience";
-    const k = 1 - Math.exp(-(active ? 6.5 : 14) * dt);
+    const k = 1 - Math.exp(-(active ? 6.0 : 12.0) * dt);
     const targetOp = active ? 1 : 0;
 
     mats.gold.opacity = THREE.MathUtils.lerp(mats.gold.opacity, targetOp, k);
-    mats.goldLight.opacity = mats.gold.opacity * 0.94;
+    mats.goldLight.opacity = mats.gold.opacity * 0.96;
     mats.teal.opacity = mats.gold.opacity * 0.96;
-    mats.ivory.opacity = mats.gold.opacity * 0.92;
-    mats.ring.opacity = mats.gold.opacity * 0.36;
+    mats.ivory.opacity = mats.gold.opacity * 0.96;
+    mats.ring.opacity = mats.gold.opacity * 0.38;
 
-    if (!active && mats.gold.opacity < 0.06) {
+    if (!active && mats.gold.opacity < 0.05) {
       mats.gold.opacity = 0;
       root.visible = false;
       return;
@@ -109,15 +113,15 @@ export function AudienceCompass({
     if (!root.visible) return;
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    root.position.x = THREE.MathUtils.lerp(root.position.x, isMobile ? 0 : 2.35, k);
-    root.position.y = THREE.MathUtils.lerp(root.position.y, isMobile ? 1.05 : 0.04, k);
-    root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, isMobile ? 0.56 : 0.72, k));
+    root.position.x = THREE.MathUtils.lerp(root.position.x, isMobile ? 0 : 2.38, k);
+    root.position.y = THREE.MathUtils.lerp(root.position.y, isMobile ? 1.55 : 0.04, k);
+    root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, isMobile ? 0.50 : 0.76, k));
 
-    const targetYaw = ROLE_ANGLES[sceneStore.activeRole] + sceneStore.pointerX * 0.12;
+    const targetYaw = ROLE_ANGLES[sceneStore.activeRole] + sceneStore.pointerX * 0.14;
     wheel.rotation.y = THREE.MathUtils.lerp(wheel.rotation.y, targetYaw, k);
     root.rotation.x = THREE.MathUtils.lerp(
       root.rotation.x,
-      0.26 - sceneStore.pointerY * 0.06,
+      0.24 - sceneStore.pointerY * 0.07,
       k
     );
   });
@@ -125,17 +129,16 @@ export function AudienceCompass({
   const orbitR = 1.68;
 
   return (
-    <group ref={rootRef} position={[2.35, 0.04, -0.8]} visible={false}>
-      {/* Quiet architectural compass ring */}
+    <group ref={rootRef} position={[2.38, 0.04, -0.7]} visible={false}>
       <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.ring}>
         <torusGeometry args={[orbitR, 0.012, 12, 96]} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.ring}>
-        <torusGeometry args={[orbitR * 0.68, 0.008, 12, 72]} />
+        <torusGeometry args={[orbitR * 0.68, 0.009, 12, 72]} />
       </mesh>
 
       <group ref={wheelRef}>
-        {/* Node 0: PROFESSIONALS — Stacked machined Gold stratum discs */}
+        {/* PROFESSIONALS — Stacked machined Gold stratum discs */}
         <group position={[0, 0, orbitR]}>
           {[-0.46, -0.23, 0, 0.23, 0.46].map((y, idx) => (
             <mesh
@@ -148,7 +151,7 @@ export function AudienceCompass({
           ))}
         </group>
 
-        {/* Node 1: STUDENTS — Faceted vertical Ivory crystal prism */}
+        {/* STUDENTS — Crisp luminous Ivory crystal prism */}
         <group position={[orbitR, 0, 0]} rotation={[0.12, 0.4, 0]}>
           <mesh material={mats.ivory}>
             <octahedronGeometry args={[0.52, 0]} />
@@ -158,7 +161,7 @@ export function AudienceCompass({
           </mesh>
         </group>
 
-        {/* Node 2: FOUNDERS — Interlocked Gold + Teal orbital rings */}
+        {/* FOUNDERS — Interlocked Gold + Teal orbital rings */}
         <group position={[0, 0, -orbitR]}>
           <mesh rotation={[0.6, 0.4, 0]} material={mats.goldLight}>
             <torusGeometry args={[0.66, 0.055, 24, 64]} />
@@ -171,7 +174,7 @@ export function AudienceCompass({
           </mesh>
         </group>
 
-        {/* Node 3: SMALL BUSINESSES — Grounded architectural triple-arch bridge */}
+        {/* SMALL BUSINESSES — Grounded architectural triple-arch bridge */}
         <group position={[-orbitR, -0.22, 0]}>
           <mesh position={[0, 0, 0]} material={mats.teal}>
             <boxGeometry args={[1.38, 0.1, 0.48]} />

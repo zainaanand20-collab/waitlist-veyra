@@ -11,7 +11,10 @@ import {
   type CardRenderData,
 } from "@/lib/card/render-card";
 import { sceneStore } from "../scene-store";
-import { createCardSheenMaterial } from "../shaders/cardSheenShader";
+import {
+  createCardSheenMaterial,
+  createContactShadowMaterial,
+} from "../shaders/cardSheenShader";
 
 function makeRoundedShape(w: number, h: number, r: number) {
   const s = new THREE.Shape();
@@ -30,11 +33,14 @@ function makeRoundedShape(w: number, h: number, r: number) {
 }
 
 /**
- * Hero physical Founding Membership Card:
- * - Precision rounded beveled slab preserving exact 1012 × 638 ratio (3.172 × 2.000 units)
- * - Brushed metallic edge bezel using ambientCG Metal048B roughness & normal maps
- * - Front/back textures drawn by the EXACT shared deterministic 2D Canvas exporter
- * - Spring hover tilt, drag orbit, accessible front/back flip, single reveal sheen sweep
+ * Physical Founding Membership Card (strictly opaque physical metal/cardstock — NEVER glass!):
+ * V2 fixes:
+ * - Feathered radial contact shadow replaces V1's hard horizontal `floorMat` band
+ * - Luminous crisp Ivory cardstock (#F4EFE3 base + brighter Studio Small 09 HDRI)
+ * - Smoothed edge bevels + calibrated roughness eliminate mobile stippled bloom dots
+ * - Rigid Book Flip damped spring physics (interruptible & reversible, zero paper bend)
+ * - Broad softbox single Reveal sheen sweep (zero dead-centre hotspot)
+ * - `showcaseVisible` scroll fade prevents mobile card bleeding behind buttons
  */
 export function FoundingCard3D({
   roughnessMap,
@@ -44,10 +50,10 @@ export function FoundingCard3D({
   normalMap?: THREE.Texture | null;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const floorRef = useRef<THREE.Mesh>(null);
+  const shadowRef = useRef<THREE.Mesh>(null);
   const lastSignatureRef = useRef<string>("");
   const currentFlipRef = useRef(0);
-  const sheenFiredRef = useRef(false);
+  const flipVelRef = useRef(0);
 
   const {
     bodyGeo,
@@ -57,32 +63,30 @@ export function FoundingCard3D({
     frontMat,
     backMat,
     sheenMat,
+    shadowMat,
     frontCanvas,
     backCanvas,
     frontTex,
     backTex,
-    floorMat,
   } = useMemo(() => {
     const W = CARD_SPEC.worldWidth;
     const H = CARD_SPEC.worldHeight;
     const T = CARD_SPEC.worldThickness;
     const R = CARD_SPEC.worldRadius;
 
-    // Beveled slab core
     const shape = makeRoundedShape(W, H, R);
     const bodyGeo = new THREE.ExtrudeGeometry(shape, {
       depth: T,
       bevelEnabled: true,
-      bevelSegments: 4,
+      bevelSegments: 6,
       steps: 1,
-      bevelSize: 0.012,
-      bevelThickness: 0.01,
+      bevelSize: 0.015,
+      bevelThickness: 0.011,
     });
     bodyGeo.center();
 
-    // Exact rounded flat face plane with normalized [0..1] UVs
     const fShape = makeRoundedShape(W - 0.008, H - 0.008, R - 0.004);
-    const faceGeo = new THREE.ShapeGeometry(fShape, 24);
+    const faceGeo = new THREE.ShapeGeometry(fShape, 28);
     const pos = faceGeo.attributes.position;
     const uvs = new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
@@ -110,42 +114,35 @@ export function FoundingCard3D({
 
     const edgeMat = new THREE.MeshStandardMaterial({
       color: VEYRA_COLORS.gold,
-      metalness: 0.94,
-      roughness: 0.28,
+      metalness: 0.86,
+      roughness: 0.38,
       transparent: true,
       opacity: 0,
     });
 
     const frontMat = new THREE.MeshPhysicalMaterial({
       map: fTex,
-      metalness: 0.48,
-      roughness: 0.34,
-      clearcoat: 0.38,
-      clearcoatRoughness: 0.28,
-      reflectivity: 0.72,
+      metalness: 0.44,
+      roughness: 0.36,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.30,
+      reflectivity: 0.65,
       transparent: true,
       opacity: 0,
     });
 
     const backMat = new THREE.MeshPhysicalMaterial({
       map: bTex,
-      metalness: 0.42,
-      roughness: 0.38,
-      clearcoat: 0.32,
-      clearcoatRoughness: 0.32,
+      metalness: 0.38,
+      roughness: 0.40,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.34,
       transparent: true,
       opacity: 0,
     });
 
     const sheenMat = createCardSheenMaterial();
-
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: VEYRA_COLORS.inkAbyss,
-      metalness: 0.4,
-      roughness: 0.65,
-      transparent: true,
-      opacity: 0,
-    });
+    const shadowMat = createContactShadowMaterial();
 
     return {
       bodyGeo,
@@ -155,11 +152,11 @@ export function FoundingCard3D({
       frontMat,
       backMat,
       sheenMat,
+      shadowMat,
       frontCanvas: fCanvas,
       backCanvas: bCanvas,
       frontTex: fTex,
       backTex: bTex,
-      floorMat,
     };
   }, []);
 
@@ -184,22 +181,11 @@ export function FoundingCard3D({
       frontMat.dispose();
       backMat.dispose();
       sheenMat.dispose();
+      shadowMat.dispose();
       frontTex.dispose();
       backTex.dispose();
-      floorMat.dispose();
     };
-  }, [
-    bodyGeo,
-    faceGeo,
-    sheenGeo,
-    edgeMat,
-    frontMat,
-    backMat,
-    sheenMat,
-    frontTex,
-    backTex,
-    floorMat,
-  ]);
+  }, [bodyGeo, faceGeo, sheenGeo, edgeMat, frontMat, backMat, sheenMat, shadowMat, frontTex, backTex]);
 
   const paintCard = (data: CardRenderData) => {
     const fCtx = frontCanvas.getContext("2d");
@@ -214,31 +200,33 @@ export function FoundingCard3D({
     });
 
     const isPro = data.variant === "professional";
-    edgeMat.color.set(isPro ? VEYRA_COLORS.gold : VEYRA_COLORS.teal);
-    edgeMat.metalness = isPro ? 0.94 : 0.65;
-    edgeMat.roughness = isPro ? 0.28 : 0.42;
-    frontMat.color.set(isPro ? "#FFFFFF" : "#D6CEBD");
-    frontMat.metalness = isPro ? 0.52 : 0.02;
-    frontMat.roughness = isPro ? 0.32 : 0.86;
-    frontMat.clearcoat = isPro ? 0.38 : 0.04;
-    frontMat.reflectivity = isPro ? 0.68 : 0.25;
-    backMat.color.set(isPro ? "#FFFFFF" : "#D6CEBD");
+    edgeMat.color.set(isPro ? VEYRA_COLORS.gold : VEYRA_COLORS.tealRim);
+    edgeMat.metalness = isPro ? 0.86 : 0.56;
+    edgeMat.roughness = isPro ? 0.38 : 0.44;
+    // Crisp luminous cardstock for Ivory (#F4EFE3), deep satin sheen for Teal
+    frontMat.color.set(isPro ? "#FFFFFF" : "#F4EFE3");
+    frontMat.metalness = isPro ? 0.46 : 0.03;
+    frontMat.roughness = isPro ? 0.34 : 0.72;
+    frontMat.clearcoat = isPro ? 0.36 : 0.08;
+    frontMat.reflectivity = isPro ? 0.66 : 0.32;
+    frontMat.emissive.set(isPro ? "#0C222B" : "#1C1A16");
+    frontMat.emissiveIntensity = isPro ? 0.14 : 0.08;
+    backMat.color.set(frontMat.color);
     backMat.metalness = frontMat.metalness * 0.85;
-    backMat.roughness = Math.min(0.92, frontMat.roughness + 0.04);
-    backMat.clearcoat = isPro ? 0.3 : 0.04;
-    sheenMat.uniforms.uColor.value.set(
-      isPro ? VEYRA_COLORS.goldLight : "#FFFDF6"
-    );
+    backMat.roughness = Math.min(0.86, frontMat.roughness + 0.04);
+    backMat.clearcoat = frontMat.clearcoat * 0.8;
+    backMat.emissive.copy(frontMat.emissive);
+    backMat.emissiveIntensity = frontMat.emissiveIntensity;
+    sheenMat.uniforms.uColor.value.set(isPro ? VEYRA_COLORS.goldLight : "#FFFDF6");
   };
 
-  useFrame((state, rawDt) => {
+  useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = groupRef.current;
     if (!g) return;
 
     const ch = sceneStore.chapter;
-    const activeData =
-      sceneStore.cardData ?? SAMPLE_CARDS[sceneStore.cardVariant];
+    const activeData = sceneStore.cardData ?? SAMPLE_CARDS[sceneStore.cardVariant];
     const sig = `${activeData.variant}|${activeData.memberNo}|${activeData.name}|${activeData.city ?? ""}|${activeData.verifyUrl}|${activeData.isSample ? 1 : 0}`;
     if (sig !== lastSignatureRef.current) {
       lastSignatureRef.current = sig;
@@ -252,81 +240,73 @@ export function FoundingCard3D({
       sceneStore.resetCardViewFlag = false;
     }
 
-    const show =
+    const baseShow =
       ch === "showcase" || ch === "reveal" || ch === "complete" || ch === "myCard";
-    const k = 1 - Math.exp(-(show ? 7.5 : 16) * dt);
-    const targetOp = show ? 1 : 0;
+    const visMul = ch === "showcase" ? sceneStore.showcaseVisible : 1;
+    const targetOp = baseShow ? visMul : 0;
+    const k = 1 - Math.exp(-(baseShow ? 7.0 : 14.0) * dt);
 
     edgeMat.opacity = THREE.MathUtils.lerp(edgeMat.opacity, targetOp, k);
     frontMat.opacity = edgeMat.opacity;
     backMat.opacity = edgeMat.opacity;
-    if (!show && edgeMat.opacity < 0.08) {
-      edgeMat.opacity = 0;
-      frontMat.opacity = 0;
-      backMat.opacity = 0;
+
+    if (!baseShow && edgeMat.opacity < 0.06) {
+      edgeMat.opacity = frontMat.opacity = backMat.opacity = 0;
       g.visible = false;
     } else {
       g.visible = edgeMat.opacity > 0.015;
     }
 
-    if (floorRef.current) {
-      const fOp =
-        ch === "showcase" || ch === "complete" || ch === "myCard" ? 0.42 : 0;
-      floorMat.opacity = THREE.MathUtils.lerp(floorMat.opacity, fOp, k);
-      floorRef.current.visible = floorMat.opacity > 0.01;
+    if (shadowRef.current) {
+      shadowMat.uniforms.uOpacity.value = edgeMat.opacity * 0.56;
+      shadowRef.current.visible = edgeMat.opacity > 0.02;
     }
 
-    if (!g.visible) {
-      sheenFiredRef.current = false;
-      return;
-    }
+    if (!g.visible) return;
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const t = state.clock.elapsedTime;
+    const t = sceneStore.sceneTime;
 
     let posX = 0;
     let posY = 0;
     let posZ = 0;
-    let targetScale = isMobile ? 0.68 : 0.96;
-    let baseYaw = -0.24;
-    let basePitch = 0.06;
+    let targetScale = isMobile ? 0.66 : 0.96;
+    let baseYaw = -0.22;
+    let basePitch = 0.05;
 
     if (ch === "showcase") {
       posX = isMobile ? 0 : 1.72;
-      posY = isMobile ? 1.48 : 0.08;
+      posY = isMobile ? 1.56 : 0.14;
       posZ = sceneStore.cardZoom * 0.65;
-      targetScale = isMobile ? 0.56 : 0.72;
-      baseYaw = -0.22;
+      targetScale = isMobile ? 0.54 : 0.72;
+      baseYaw = -0.2;
     } else if (ch === "myCard") {
-      posX = isMobile ? 0 : -1.42;
-      posY = isMobile ? 0.4 : 0.14;
+      posX = isMobile ? 0 : -1.46;
+      posY = isMobile ? 0.42 : 0.18;
       posZ = sceneStore.cardZoom * 0.55;
       targetScale = isMobile ? 0.58 : 0.64;
-      baseYaw = 0.14;
+      baseYaw = 0.12;
     } else if (ch === "reveal") {
       const rt = sceneStore.revealElapsed;
-      // 10-beat theatrical unveiling!
       if (sceneStore.reducedMotion) {
-        posY = 0.08;
-        baseYaw = -0.12;
+        posY = 0.18;
+        baseYaw = -0.08;
         sheenMat.uniforms.uIntensity.value = 0;
       } else {
-        const entry = THREE.MathUtils.smoothstep(rt, 2.0, 3.2);
-        const eased = 1 - Math.pow(1 - entry, 3.2);
-        posY = THREE.MathUtils.lerp(-1.15, 0.08, eased);
-        posZ = THREE.MathUtils.lerp(-2.2, 0.0, eased);
-        targetScale =
-          (isMobile ? 0.68 : 0.96) * THREE.MathUtils.lerp(0.68, 1.0, eased);
-        // Rotates physically from dramatic edge-on profile into hero key light
-        baseYaw = THREE.MathUtils.lerp(-1.42, -0.12, eased);
-        basePitch = THREE.MathUtils.lerp(0.28, 0.04, eased);
+        const entry = THREE.MathUtils.smoothstep(rt, 1.48, 2.75);
+        const eased = 1 - Math.pow(1 - entry, 3.0);
+        posY = THREE.MathUtils.lerp(-0.95, 0.22, eased);
+        posZ = THREE.MathUtils.lerp(-1.9, 0.0, eased);
+        targetScale = (isMobile ? 0.66 : 0.92) * THREE.MathUtils.lerp(0.72, 1.0, eased);
+        // Rigid Book Flip edge-on arrival
+        baseYaw = THREE.MathUtils.lerp(-1.18, -0.08, eased);
+        basePitch = THREE.MathUtils.lerp(0.22, 0.03, eased);
 
-        // ONE controlled diagonal gold metallic sheen sweep (3.12s -> 4.05s)
-        if (rt >= 3.05 && rt <= 4.15) {
-          const sp = (rt - 3.05) / 1.05;
+        // Single controlled diagonal softbox sheen sweep (2.68s -> 3.55s)
+        if (rt >= 2.68 && rt <= 3.55) {
+          const sp = (rt - 2.68) / 0.87;
           sheenMat.uniforms.uProgress.value = THREE.MathUtils.lerp(-0.55, 1.55, sp);
-          sheenMat.uniforms.uIntensity.value = Math.sin(sp * Math.PI) * 0.72;
-          sheenFiredRef.current = true;
+          sheenMat.uniforms.uIntensity.value = Math.sin(sp * Math.PI) * 0.58;
         } else {
           sheenMat.uniforms.uIntensity.value = 0;
         }
@@ -334,28 +314,31 @@ export function FoundingCard3D({
       posX = 0;
     } else if (ch === "complete") {
       posX = 0;
-      posY = isMobile ? 0.55 : 0.16;
-      targetScale = isMobile ? 0.62 : 0.92;
-      baseYaw = -0.1;
+      posY = isMobile ? 0.62 : 0.22;
+      targetScale = isMobile ? 0.60 : 0.88;
+      baseYaw = -0.08;
       sheenMat.uniforms.uIntensity.value = 0;
     }
 
-    // Gentle living float (zero bounce/jitter)
-    const floatY = sceneStore.reducedMotion ? 0 : Math.sin(t * 1.15) * 0.036;
+    // Damped spring physics for rigid Book Flip (interruptible & reversible!)
     const flipTarget = sceneStore.cardFlipped ? Math.PI : 0;
-    currentFlipRef.current = THREE.MathUtils.lerp(
-      currentFlipRef.current,
-      flipTarget,
-      1 - Math.exp(-9.5 * dt)
-    );
+    if (sceneStore.reducedMotion) {
+      currentFlipRef.current = flipTarget;
+      flipVelRef.current = 0;
+    } else {
+      const stiffness = 135;
+      const damping = 18.5;
+      const force = (flipTarget - currentFlipRef.current) * stiffness;
+      flipVelRef.current = (flipVelRef.current + force * dt) * Math.exp(-damping * dt);
+      currentFlipRef.current += flipVelRef.current * dt;
+    }
 
-    const tiltX = sceneStore.reducedMotion ? 0 : -sceneStore.pointerY * 0.14;
-    const tiltY = sceneStore.reducedMotion ? 0 : sceneStore.pointerX * 0.20;
+    const floatY = sceneStore.reducedMotion ? 0 : Math.sin(t * 1.15) * 0.032;
+    const tiltX = sceneStore.reducedMotion ? 0 : -sceneStore.pointerY * 0.13;
+    const tiltY = sceneStore.reducedMotion ? 0 : sceneStore.pointerX * 0.19;
 
-    const finalYaw =
-      baseYaw + currentFlipRef.current + sceneStore.cardDragYaw + tiltY;
-    const finalPitch =
-      basePitch + sceneStore.cardDragPitch + tiltX;
+    const finalYaw = baseYaw + currentFlipRef.current + sceneStore.cardDragYaw + tiltY;
+    const finalPitch = basePitch + sceneStore.cardDragPitch + tiltX;
 
     g.position.x = THREE.MathUtils.lerp(g.position.x, posX, k);
     g.position.y = THREE.MathUtils.lerp(g.position.y, posY + floatY, k);
@@ -365,29 +348,40 @@ export function FoundingCard3D({
     g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, finalPitch, k);
     g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, 0, k);
 
-    // Subtle sheen when flipping or gently panning after reveal if reveal isn't running
-    if (ch !== "reveal") {
-      const hoverSweep = Math.abs(sceneStore.pointerX) * 0.12;
-      sheenMat.uniforms.uProgress.value = 0.5 + sceneStore.pointerX * 0.72;
-      sheenMat.uniforms.uIntensity.value = sceneStore.reducedMotion ? 0 : hoverSweep;
+    // Contact shadow tracks card X and widens softly when card rotates near 90 deg
+    if (shadowRef.current) {
+      const turn = Math.abs(Math.sin(finalYaw));
+      shadowRef.current.position.x = g.position.x;
+      shadowRef.current.position.y = g.position.y - 1.25 * targetScale - 0.18;
+      shadowRef.current.position.z = g.position.z;
+      shadowRef.current.scale.set(
+        THREE.MathUtils.lerp(3.6, 2.2, turn) * targetScale,
+        1.1 * targetScale,
+        1
+      );
+      shadowMat.uniforms.uSpread.value = THREE.MathUtils.lerp(1.0, 1.22, turn);
+    }
+
+    // Subtle Flashlight grazing sheen across interactive tilt (zero static pinpoint dot)
+    if (ch !== "reveal" && !sceneStore.reducedMotion) {
+      const sweepPos = 0.5 + sceneStore.pointerX * 0.65;
+      sheenMat.uniforms.uProgress.value = THREE.MathUtils.lerp(
+        sheenMat.uniforms.uProgress.value,
+        sweepPos,
+        1 - Math.exp(-5 * dt)
+      );
+      sheenMat.uniforms.uIntensity.value = Math.min(0.24, Math.abs(sceneStore.pointerX) * 0.18 + Math.abs(flipVelRef.current) * 0.05);
     }
   });
 
-  const faceZ = CARD_SPEC.worldThickness / 2 + 0.011;
+  const faceZ = CARD_SPEC.worldThickness / 2 + 0.012;
 
   return (
     <>
-      <group ref={groupRef} position={[1.72, 0.08, 0]} visible={false}>
-        <mesh geometry={bodyGeo} material={edgeMat} castShadow receiveShadow />
-        {/* Front Face */}
+      <group ref={groupRef} position={[1.72, 0.14, 0]} visible={false}>
+        <mesh geometry={bodyGeo} material={edgeMat} />
         <mesh position={[0, 0, faceZ]} geometry={faceGeo} material={frontMat} />
-        {/* Single Sweep Metallic Sheen Plane */}
-        <mesh
-          position={[0, 0, faceZ + 0.002]}
-          geometry={sheenGeo}
-          material={sheenMat}
-        />
-        {/* Back Face (rotated 180° around Y) */}
+        <mesh position={[0, 0, faceZ + 0.002]} geometry={sheenGeo} material={sheenMat} />
         <mesh
           position={[0, 0, -faceZ]}
           rotation={[0, Math.PI, 0]}
@@ -396,15 +390,15 @@ export function FoundingCard3D({
         />
       </group>
 
-      {/* Studio contact ground plane (Ch 4 / My Card / Complete) */}
+      {/* Soft feathered radial contact shadow (zero hard floor band!) */}
       <mesh
-        ref={floorRef}
+        ref={shadowRef}
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -1.65, 0]}
-        material={floorMat}
-        receiveShadow
+        position={[1.72, -1.05, 0]}
+        material={shadowMat}
+        visible={false}
       >
-        <circleGeometry args={[10, 64]} />
+        <planeGeometry args={[1, 1]} />
       </mesh>
     </>
   );

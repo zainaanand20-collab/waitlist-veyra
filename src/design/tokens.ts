@@ -17,16 +17,25 @@ export const VEYRA_COLORS = {
   goldLight: "#EBE0A0",
   goldMuted: "#9F834E",
   ivory: "#F4EFE3",
-  ivoryMuted: "#C8C2B4",
+  ivoryMuted: "#D2CCBE",
+  textMuted: "#A9B4B8",
   ivoryPaper: "#FAF7F0",
   ivoryEdge: "#E6DEC9",
-  // Restrained semantic tokens harmonized to VEYRA palette
+  ivoryClearing: "#F0E9DA",
+  // Restrained semantic tokens harmonised to VEYRA palette
   statusActiveDark: "#8EC5B6",
   statusActiveLight: "#184E43",
   statusWarnDark: "#EBE0A0",
   statusWarnLight: "#6E5420",
-  statusErrorDark: "#E08E79",
+  statusErrorDark: "#E89A86",
   statusErrorLight: "#8F2F20",
+  // Optical Liquid Glass tokens (LG-01..LG-04 HTML mirrors)
+  glassTintClear: "rgba(244, 239, 227, 0.045)",
+  glassTintTeal: "rgba(18, 46, 57, 0.56)",
+  glassTintTealStrong: "rgba(14, 26, 32, 0.78)",
+  glassTintIvory: "rgba(244, 239, 227, 0.72)",
+  glassEdgeTop: "rgba(244, 239, 227, 0.30)",
+  glassEdgeBottom: "rgba(201, 169, 107, 0.18)",
 } as const;
 
 export const VEYRA_COPY = {
@@ -34,7 +43,7 @@ export const VEYRA_COPY = {
   tagline: "Where Experience Continues.",
   heroHeadline: "Your experience isn’t done yet.",
   heroSupport:
-    "A founding network connecting seasoned professionals who still have decades of wisdom to offer with students, founders, and small businesses ready to build.",
+    "A founding network connecting seasoned professionals who still have decades of wisdom to offer with students, founders and small businesses ready to build.",
   primaryCta: "Claim your founding card",
   formTitle: "Join the waitlist.",
   formSubmit: "Get my card",
@@ -141,6 +150,13 @@ export const VEYRA_COPY = {
       cta: "Join as a Small Business",
     },
   ],
+  // Role-specific ambient Sunset Scroll accent tints (strictly VEYRA palette family)
+  roleTints: {
+    professional: "#244D5A",
+    student: "#285866",
+    founder: "#2B4A4A",
+    small_business: "#1C4654",
+  } as Record<"professional" | "student" | "founder" | "small_business", string>,
 } as const;
 
 export const CARD_SPEC = {
@@ -180,7 +196,7 @@ export const SKILL_TAG_OPTIONS: Record<
   ],
   student: [
     "Career Guidance",
-    "Resume & Interviews",
+    "CV & Interviews",
     "Product Design",
     "Software Engineering",
     "Business Fundamentals",
@@ -191,7 +207,7 @@ export const SKILL_TAG_OPTIONS: Record<
     "Portfolio Review",
   ],
   founder: [
-    "Go-To-Market",
+    "Go-to-Market",
     "Fundraising Readiness",
     "Financial Modelling",
     "Hiring & Culture",

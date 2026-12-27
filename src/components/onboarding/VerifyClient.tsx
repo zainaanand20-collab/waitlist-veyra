@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Mail, RefreshCw, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { demoRepo } from "@/lib/repo/demo-repo";
 import { sceneStore } from "@/scene/scene-store";
+import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, Eyebrow, StatusBadge, EmptyState } from "@/components/ui/primitives";
 import { useDemo } from "@/components/layout/DemoProvider";
 
@@ -150,7 +151,7 @@ export function VerifyClient() {
       }
       await refreshEmails();
       setVerifiedSuccess(true);
-      notify("Email verified. Preparing your Founding Member Card…");
+      notify("Email verified. Preparing your founding member card…");
       window.setTimeout(() => {
         router.push("/reveal");
       }, 650);
@@ -207,13 +208,13 @@ export function VerifyClient() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100svh] max-w-lg flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
+    <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <Eyebrow>Chapter VI · Verification</Eyebrow>
         <StatusBadge tone="demo">Simulated OTP Mode</StatusBadge>
       </div>
 
-      <div className="rounded-[2px] border border-[#F4EFE3]/16 bg-[#0E1A20]/88 p-6 sm:p-8 backdrop-blur-[3px]">
+      <GlassSurface preset="teal-strong" radius={28} bevelDepth={20} refractScale={24} aberration={2} className="p-6 sm:p-8">
         {verifiedSuccess ? (
           <div className="py-10 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-[#8EC5B6]" />
@@ -232,13 +233,13 @@ export function VerifyClient() {
             >
               Enter your 6-digit code.
             </h1>
-            <p className="mt-2 text-sm text-[#C8C2B4]">
-              Sent to <span className="text-[#F4EFE3]">{email}</span>. Codes expire in 10 minutes.
+            <p className="mt-2 text-sm text-[#D2CCBE]">
+              Simulated code generated for <span className="text-[#F4EFE3]">{email}</span>. Codes expire in 10 minutes.
             </p>
 
             {/* Simulated Demo Inbox code helper */}
             {demoCode && (
-              <div className="mt-5 rounded-[2px] border border-[#C9A96B]/38 bg-[#C9A96B]/10 p-4">
+              <div className="mt-5 rounded-2xl border border-[#C9A96B]/38 bg-[#C9A96B]/10 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EBE0A0]">
                     Simulated Demo Code Preview
@@ -248,7 +249,7 @@ export function VerifyClient() {
                     {expired ? "Expired" : fmtTime(remainingExpirySec)}
                   </span>
                 </div>
-                <p className="mt-1.5 font-sans text-xs text-[#F4EFE3]/85">
+                <p className="mt-1.5 font-sans text-xs text-[#F4EFE3]/88">
                   Subject: <strong>Your VEYRA code</strong> — Your code is{" "}
                   <strong className="tracking-[0.2em] text-[#EBE0A0]">{demoCode}</strong>. It expires in 10 minutes.
                 </p>
@@ -259,14 +260,14 @@ export function VerifyClient() {
                       setDigits(demoCode.split(""));
                       setError(null);
                     }}
-                    className="min-h-[38px] rounded-[2px] border border-[#C9A96B]/50 bg-[#0E1A20]/70 px-3 text-xs font-semibold text-[#EBE0A0] hover:border-[#EBE0A0] cursor-pointer"
+                    className="min-h-[40px] rounded-full border border-[#C9A96B]/50 bg-[#0E1A20]/70 px-4 text-xs font-semibold text-[#EBE0A0] hover:border-[#EBE0A0] cursor-pointer"
                   >
                     Fill demo code
                   </button>
                   <button
                     type="button"
                     onClick={() => setInboxOpen(true)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[2px] border border-[#F4EFE3]/20 px-3 text-xs text-[#F4EFE3] hover:border-[#C9A96B] cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#F4EFE3]/20 px-4 text-xs text-[#F4EFE3] hover:border-[#C9A96B] cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5" /> Open Demo Inbox
                   </button>
@@ -274,7 +275,7 @@ export function VerifyClient() {
                     <button
                       type="button"
                       onClick={() => void handleSimulateExpiry()}
-                      className="min-h-[38px] rounded-[2px] px-2 text-xs text-[#C8C2B4] underline hover:text-[#EBE0A0] cursor-pointer"
+                      className="min-h-[40px] rounded-full px-3 text-xs text-[#D2CCBE] underline hover:text-[#EBE0A0] cursor-pointer"
                     >
                       Test expired state
                     </button>
@@ -286,8 +287,8 @@ export function VerifyClient() {
             <form onSubmit={handleVerify} className="mt-6">
               <div
                 onPaste={handlePaste}
-                className={`grid grid-cols-6 gap-2 sm:gap-3 transition-transform ${
-                  shaking ? "translate-x-[-6px]" : "translate-x-0"
+                className={`grid grid-cols-6 gap-2 sm:gap-3 transition-transform duration-200 ${
+                  shaking ? "translate-x-[-5px]" : "translate-x-0"
                 }`}
               >
                 {digits.map((d, idx) => (
@@ -304,7 +305,7 @@ export function VerifyClient() {
                     value={d}
                     onChange={(e) => handleDigitChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
-                    className="h-[56px] sm:h-[64px] w-full rounded-[2px] border border-[#F4EFE3]/25 bg-[#13232B] text-center font-sans text-2xl font-medium text-[#F4EFE3] tabular-nums focus:border-[#C9A96B] focus:outline-none"
+                    className="h-[56px] sm:h-[64px] w-full rounded-[16px] border border-[#F4EFE3]/24 bg-[#0B171D]/78 text-center font-sans text-2xl font-medium text-[#F4EFE3] tabular-nums focus:border-[#C9A96B] focus:outline-none focus:shadow-[0_0_0_3px_rgba(235,224,160,0.18)] transition-all"
                   />
                 ))}
               </div>
@@ -312,21 +313,21 @@ export function VerifyClient() {
               {error && (
                 <div
                   role="alert"
-                  className="mt-4 flex items-start gap-2 rounded-[2px] border border-[#E08E79]/45 bg-[#8F2F20]/20 p-3 text-sm text-[#F4EFE3]"
+                  className="mt-4 flex items-start gap-2 rounded-2xl border border-[#E89A86]/45 bg-[#8F2F20]/22 p-3.5 text-sm text-[#F4EFE3]"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E08E79]" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E89A86]" />
                   <span>{error}</span>
                 </div>
               )}
 
               {expired && !error && (
-                <p role="alert" className="mt-4 text-sm text-[#E08E79]">
+                <p role="alert" className="mt-4 text-sm text-[#E89A86]">
                   This code has expired. Please request a fresh code below.
                 </p>
               )}
 
               <div className="mt-6">
-                <Button type="submit" size="lg" loading={verifying} className="w-full">
+                <Button type="submit" size="lg" loading={verifying} className="w-full" magnetic>
                   Verify &amp; reveal my card
                 </Button>
               </div>
@@ -335,7 +336,7 @@ export function VerifyClient() {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#F4EFE3]/12 pt-5 text-xs">
               <Link
                 href="/join"
-                className="inline-flex min-h-[40px] items-center gap-1.5 text-[#C8C2B4] hover:text-[#EBE0A0]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-[#D2CCBE] hover:text-[#EBE0A0]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Edit email
               </Link>
@@ -353,7 +354,7 @@ export function VerifyClient() {
             </div>
           </>
         )}
-      </div>
+      </GlassSurface>
     </div>
   );
 }

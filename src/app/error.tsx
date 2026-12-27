@@ -12,7 +12,7 @@ export default function GlobalError({
 }) {
   return (
     <div className="flex min-h-[80svh] items-center justify-center px-6 pt-24 pb-16">
-      <div className="max-w-lg rounded-[2px] border border-[#E08E79]/35 bg-[#13232B] p-8 text-center">
+      <div className="veyra-glass-shell veyra-glass-teal-strong max-w-lg rounded-[28px] border border-[#E89A86]/35 p-8 text-center">
         <Eyebrow tone="gold">Unexpected Error</Eyebrow>
         <h1
           className="mt-3 text-3xl text-[#F4EFE3]"
