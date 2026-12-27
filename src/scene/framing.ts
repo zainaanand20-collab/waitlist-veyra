@@ -63,12 +63,12 @@ export function getHeroPlacement(f: FrustumInfo, camZ: number): Placement {
     case "mobileLandscape":
       return { x: hw * 0.72, y: 0.04, z: -0.25, scale: Math.min(0.40, (hh * 1.0) / 2.2) };
     case "mobilePortrait": {
-      const skyCenter = hh * 0.50; // cleanly below header, well above hero eyebrow!
+      const skyCenter = hh * 0.53; // Enlarged heroic crown directly above mobile headline
       return {
         x: 0,
         y: skyCenter,
-        z: -0.2,
-        scale: Math.min(0.42, (hw * 0.78) / 1.55, (hh * 0.48) / 1.95),
+        z: -0.15,
+        scale: Math.min(0.56, (hw * 0.90) / 1.40, (hh * 0.56) / 1.80),
       };
     }
     case "tablet":
@@ -99,7 +99,7 @@ export function getHorizonPlacement(f: FrustumInfo, camZ: number): Placement {
     case "mobileLandscape":
       return { x: hw * 0.52, y: 0.0, z: -0.4, scale: 0.42 };
     case "mobilePortrait":
-      return { x: 0, y: hh * 0.48, z: -0.4, scale: Math.min(0.46, (hw * 0.88) / 2.15) };
+      return { x: 0, y: hh * 0.52, z: -0.30, scale: Math.min(0.64, (hw * 0.96) / 1.75) };
     case "tablet":
       return { x: hw * 0.42, y: hh * 0.08, z: -0.3, scale: Math.min(0.62, (hw * 0.65) / 1.9) };
     default:
@@ -160,27 +160,27 @@ export function getCardPlacement(
         scale: Math.min(0.56, (hw * 0.86) / CARD_W, (hh * 1.25) / CARD_H),
       };
     case "mobilePortrait": {
-      const targetW = hw * 1.62; // ~81% viewport width — generous margins, legible name!
+      const targetW = hw * 1.58;
       return {
         x: 0,
-        y: hh * 0.30,
+        y: hh * 0.48,
         z: 0,
-        scale: Math.min(0.60, targetW / CARD_W),
+        scale: Math.min(0.52, targetW / CARD_W),
       };
     }
     case "tablet":
       return {
         x: 0,
-        y: hh * 0.34,
+        y: hh * 0.44,
         z: 0,
-        scale: Math.min(0.68, (hw * 1.18) / CARD_W),
+        scale: Math.min(0.62, (hw * 1.12) / CARD_W),
       };
     default:
       return {
         x: Math.min(1.66, hw * 0.36),
-        y: 0.10,
+        y: 0.14,
         z: 0,
-        scale: Math.min(0.82, (hw * 0.94) / CARD_W, (hh * 1.02) / CARD_H),
+        scale: Math.min(0.78, (hw * 0.90) / CARD_W, (hh * 0.96) / CARD_H),
       };
   }
 }

@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import {
   ArrowDown,
   ArrowRight,
@@ -20,12 +18,11 @@ import { VEYRA_COPY } from "@/design/tokens";
 import { MOTION_EASE, MOTION_SPRING } from "@/lib/motion/tokens";
 import { SAMPLE_CARDS } from "@/lib/card/render-card";
 import type { CardVariant, MemberRole } from "@/lib/domain/types";
-import { sceneStore, setSceneChapter } from "@/scene/scene-store";
+import { sceneStore } from "@/scene/scene-store";
+import { syncHomeSceneFromDOM } from "@/scene/homeScrollState";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, Eyebrow, StatusBadge } from "@/components/ui/primitives";
 import { useDemo } from "@/components/layout/DemoProvider";
-
-gsap.registerPlugin(ScrollTrigger);
 
 function emitNavSurface(surface: "dark" | "ivory") {
   window.dispatchEvent(new CustomEvent("veyra:surface-change", { detail: surface }));
@@ -54,6 +51,7 @@ export function HomeExperience() {
   const [cardVariant, setCardVariant] = useState<CardVariant>("professional");
   const [flipped, setFlipped] = useState(false);
   const [journeyActiveStep, setJourneyActiveStep] = useState(0);
+  const journeySheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     sceneStore.chapter = reducedMotion ? "hero" : "awakening";
@@ -81,158 +79,57 @@ export function HomeExperience() {
         if (sceneStore.chapter === "awakening") {
           sceneStore.chapter = "hero";
         }
-      } else if (p > 0.56) setLetterCount(4);
-      else if (p > 0.44) setLetterCount(3);
-      else if (p > 0.34) setLetterCount(2);
-      else if (p > 0.22) setLetterCount(1);
+      } else if (p > 0.72) setLetterCount(4);
+      else if (p > 0.64) setLetterCount(3);
+      else if (p > 0.56) setLetterCount(2);
+      else if (p > 0.48) setLetterCount(1);
     }, 60);
 
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion]);
 
-  // Single authoritative native-scroll GSAP ScrollTrigger spine (reversible, zero hijacking!)
+  // Single pure deterministic live-DOM scroll & resize sync (zero one-directional events!)
   useEffect(() => {
+    sceneStore.onHome = true;
     let lastScrollY = window.scrollY;
     let lastTime = performance.now();
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          sceneStore.pageScroll = self.progress;
-          const now = performance.now();
-          const dt = Math.max(16, now - lastTime);
-          const dy = window.scrollY - lastScrollY;
-          lastScrollY = window.scrollY;
-          lastTime = now;
-          sceneStore.scrollVelocity = Math.max(-4, Math.min(4, (dy / dt) * 1.4));
+    const sync = () => {
+      const now = performance.now();
+      const dt = Math.max(16, now - lastTime);
+      const dy = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      lastTime = now;
+      sceneStore.scrollVelocity = Math.max(-4, Math.min(4, (dy / dt) * 1.4));
 
-          if (journeyRef.current) {
-            const r = journeyRef.current.getBoundingClientRect();
-            const inIvory = r.top < 78 && r.bottom > 118;
-            emitNavSurface(inIvory ? "ivory" : "dark");
-          }
-          // Guarantee zero ghost card whenever closing section enters viewport
-          if (closingRef.current) {
-            const cr = closingRef.current.getBoundingClientRect();
-            if (cr.top < window.innerHeight * 0.85) {
-              sceneStore.showcaseVisible = 0;
-              if (sceneStore.chapter === "showcase") {
-                setSceneChapter("closing");
-              }
-            }
-          }
-        },
-      });
+      syncHomeSceneFromDOM();
 
-      if (convRef.current) {
-        ScrollTrigger.create({
-          trigger: convRef.current,
-          start: "top 68%",
-          end: "bottom 36%",
-          scrub: 0.55,
-          onEnter: () => { setSceneChapter("convergence"); emitNavSurface("dark"); },
-          onEnterBack: () => { setSceneChapter("convergence"); emitNavSurface("dark"); },
-          onLeaveBack: () => {
-            setSceneChapter(sceneStore.introProgress >= 0.94 ? "hero" : "awakening");
-            emitNavSurface("dark");
-          },
-          onUpdate: (self) => { sceneStore.convergenceProgress = self.progress; },
-        });
+      // Sync Ivory flowing glass CSS variable & sequential step glow
+      const jp = sceneStore.journeyProgress;
+      if (journeySheetRef.current) {
+        journeySheetRef.current.style.setProperty("--jp", jp.toFixed(4));
       }
+      const active = jp < 0.30 ? 0 : jp < 0.64 ? 1 : 2;
+      setJourneyActiveStep((prev) => (prev === active ? prev : active));
+    };
 
-      if (audRef.current) {
-        ScrollTrigger.create({
-          trigger: audRef.current,
-          start: "top 62%",
-          end: "bottom 38%",
-          onEnter: () => { setSceneChapter("audience"); emitNavSurface("dark"); },
-          onEnterBack: () => { setSceneChapter("audience"); emitNavSurface("dark"); },
-        });
-      }
-
-      if (journeyRef.current) {
-        ScrollTrigger.create({
-          trigger: journeyRef.current,
-          start: "top 68%",
-          end: "bottom 38%",
-          scrub: 0.45,
-          onEnter: () => { setSceneChapter("journey"); },
-          onEnterBack: () => { setSceneChapter("journey"); },
-          onUpdate: (self) => {
-            const p = self.progress;
-            sceneStore.journeyProgress = p;
-            const active = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-            setJourneyActiveStep((prev) => (prev === active ? prev : active));
-          },
-        });
-      }
-
-      if (studioRef.current) {
-        ScrollTrigger.create({
-          trigger: studioRef.current,
-          start: "top 72%",
-          end: "bottom 26%",
-          onEnter: () => {
-            setSceneChapter("showcase");
-            sceneStore.showcaseVisible = 1;
-            emitNavSurface("dark");
-          },
-          onEnterBack: () => {
-            setSceneChapter("showcase");
-            sceneStore.showcaseVisible = 1;
-            emitNavSurface("dark");
-          },
-          onLeave: () => {
-            sceneStore.showcaseVisible = 0;
-            setSceneChapter("closing");
-          },
-          onLeaveBack: () => {
-            sceneStore.showcaseVisible = 0;
-          },
-          onUpdate: (self) => {
-            const p = self.progress;
-            const mobile = window.innerWidth < 640;
-            if (mobile && dragStageRef.current) {
-              const dr = dragStageRef.current.getBoundingClientRect();
-              const vis = dr.bottom < 160 ? 0 : dr.bottom < 300 ? (dr.bottom - 160) / 140 : 1;
-              sceneStore.showcaseVisible = Math.max(0, Math.min(1, vis));
-            } else {
-              sceneStore.showcaseVisible = p > 0.80 ? Math.max(0, 1 - (p - 0.80) / 0.16) : 1;
-            }
-          },
-        });
-      }
-
-      if (closingRef.current) {
-        ScrollTrigger.create({
-          trigger: closingRef.current,
-          start: "top 86%",
-          end: "bottom bottom",
-          onEnter: () => {
-            setSceneChapter("closing");
-            sceneStore.showcaseVisible = 0;
-            emitNavSurface("dark");
-          },
-          onEnterBack: () => {
-            setSceneChapter("closing");
-            sceneStore.showcaseVisible = 0;
-            emitNavSurface("dark");
-          },
-        });
-      }
-    }, rootRef);
-
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync, { passive: true });
+    window.addEventListener("hashchange", sync);
     return () => {
-      ctx.revert();
+      sceneStore.onHome = false;
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("hashchange", sync);
       emitNavSurface("dark");
     };
   }, []);
 
   const handleTogglePlay = () => {
     if (introDone) {
+      // Zero scroll-position jump: keep viewport locked cleanly in-place!
       sceneStore.introProgress = 0;
       sceneStore.introPaused = false;
       sceneStore.chapter = "awakening";
@@ -297,9 +194,6 @@ export function HomeExperience() {
     }
   };
 
-  const currentAudience =
-    VEYRA_COPY.audiences.find((a) => a.id === activeRole) ?? VEYRA_COPY.audiences[0];
-
   return (
     <div ref={rootRef} className="relative overflow-x-clip">
       {/* =====================================================================
@@ -310,6 +204,7 @@ export function HomeExperience() {
       <section
         id="hero"
         aria-label="VEYRA introduction and hero"
+        style={{ overflowAnchor: "none" }}
         className="relative flex min-h-[100dvh] flex-col justify-between pt-[84px] [@media(max-height:500px)]:pt-[68px] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <div
@@ -321,18 +216,18 @@ export function HomeExperience() {
           className="pointer-events-none absolute inset-0 veyra-scrim-bottom md:hidden"
         />
 
-        {/* Quiet upper showcase sky strictly for mobile portrait HeroSculptureV3 */}
+        {/* Compact upper showcase sky strictly for mobile portrait HeroSculptureV4 */}
         <div
           aria-hidden="true"
-          className="h-[260px] sm:h-[270px] md:hidden [@media(max-height:500px)]:hidden shrink-0"
+          className="h-[245px] sm:h-[260px] md:hidden [@media(max-height:500px)]:hidden shrink-0"
         />
 
-        {/* Awakening Wordmark Beat (tagline strictly hidden until EYRA finishes) */}
+        {/* Awakening Wordmark Beat — ALWAYS position:absolute so Replay Intro NEVER causes layout/scroll jump! */}
         <div
-          className={`pointer-events-none relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14 transition-all duration-700 ${
-            introDone
-              ? "opacity-0 -translate-y-2 h-0 overflow-hidden"
-              : "opacity-100 translate-y-0 mb-2 md:mb-0 md:flex md:justify-end md:pr-[12%]"
+          className={`pointer-events-none absolute top-[265px] md:top-auto md:bottom-[14%] left-0 right-0 md:left-auto md:right-[14%] lg:right-[18%] z-10 flex justify-center transition-all duration-700 ${
+            introDone || letterCount === 0
+              ? "opacity-0 translate-y-2"
+              : "opacity-100 translate-y-0"
           }`}
           aria-hidden={introDone}
         >
@@ -422,7 +317,7 @@ export function HomeExperience() {
         id="convergence"
         ref={convRef}
         aria-label="Experience meets opportunity"
-        className="relative z-10 scroll-mt-[96px] py-28 sm:py-40"
+        className="relative z-10 scroll-mt-[88px] py-20 sm:py-36"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
@@ -505,15 +400,15 @@ export function HomeExperience() {
         id="people"
         ref={audRef}
         aria-label="Four perspectives"
-        className="relative z-10 scroll-mt-[96px] py-28 sm:py-40 lg:min-h-[96svh] flex items-center"
+        className="relative z-10 scroll-mt-[88px] py-20 sm:py-36 lg:min-h-[96svh] flex items-center"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 veyra-scrim-left hidden lg:block"
+          className="pointer-events-none absolute inset-0 veyra-scrim-band hidden lg:block"
         />
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
-          {/* Reserve clear sky above selector on mobile for machined PerspectiveHorizonV3 */}
-          <div aria-hidden="true" className="h-[250px] sm:h-[260px] lg:hidden" />
+          {/* Reserve compact sky directly above selector on mobile for enlarged PerspectiveHorizonV4 */}
+          <div aria-hidden="true" className="h-[230px] sm:h-[250px] lg:hidden" />
 
           <div className="max-w-xl">
             <Eyebrow>Chapter III · Four Perspectives</Eyebrow>
@@ -570,52 +465,62 @@ export function HomeExperience() {
               </div>
             </GlassSurface>
 
-            {/* Crystal-clear LG-02 detail surface (lower opacity, crisp refraction edge!) */}
+            {/* Crystal-clear LG-02 detail surface — overlapping grid cross-fade (ZERO empty flash!) */}
             <GlassSurface preset="selector" radius={28} className="mt-6 p-6 sm:p-8">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentAudience.id}
-                  role="tabpanel"
-                  aria-label={currentAudience.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.26, ease: MOTION_EASE.standard }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Eyebrow tone="ivory">{currentAudience.eyebrow}</Eyebrow>
-                    <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#EBE0A0]">
-                      {currentAudience.cardEdition}
-                    </span>
-                  </div>
-                  <h3
-                    className="mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] font-normal leading-[1.14] text-[#F4EFE3]"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    {currentAudience.title}
-                  </h3>
-                  <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#D3CDC0]">
-                    {currentAudience.description}
-                  </p>
-                  <ul className="mt-5 space-y-2.5 border-t border-[#F4EFE3]/12 pt-5 text-sm text-[#F4EFE3]/94">
-                    {currentAudience.valuePoints.map((pt) => (
-                      <li key={pt} className="flex items-start gap-3">
-                        <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A96B]"
-                          aria-hidden="true"
-                        />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-7">
-                    <Button href={`/join?role=${currentAudience.id}`} size="md">
-                      {currentAudience.cta}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+              <div className="grid">
+                {VEYRA_COPY.audiences.map((aud) => {
+                  const active = aud.id === activeRole;
+                  return (
+                    <motion.div
+                      key={aud.id}
+                      role="tabpanel"
+                      aria-label={aud.label}
+                      aria-hidden={!active}
+                      initial={false}
+                      animate={{
+                        opacity: active ? 1 : 0,
+                        y: active ? 0 : 8,
+                        pointerEvents: active ? "auto" : "none",
+                      }}
+                      transition={{ duration: 0.32, ease: MOTION_EASE.standard }}
+                      className={`col-start-1 row-start-1 ${active ? "relative z-10" : "relative z-0"}`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Eyebrow tone="ivory">{aud.eyebrow}</Eyebrow>
+                        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#EBE0A0]">
+                          {aud.cardEdition}
+                        </span>
+                      </div>
+                      <h3
+                        className="mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] font-normal leading-[1.14] text-[#F4EFE3]"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {aud.title}
+                      </h3>
+                      <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#D3CDC0]">
+                        {aud.description}
+                      </p>
+                      <ul className="mt-5 space-y-2.5 border-t border-[#F4EFE3]/12 pt-5 text-sm text-[#F4EFE3]/94">
+                        {aud.valuePoints.map((pt) => (
+                          <li key={pt} className="flex items-start gap-3">
+                            <span
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A96B]"
+                              aria-hidden="true"
+                            />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-7">
+                        <Button href={`/join?role=${aud.id}`} size="md" tabIndex={active ? 0 : -1}>
+                          {aud.cta}
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </GlassSurface>
           </div>
         </div>
@@ -653,28 +558,118 @@ export function HomeExperience() {
           />
         </svg>
 
-        <div className="veyra-ivory-sheet relative pt-16 pb-28 sm:pt-24 sm:pb-36 overflow-hidden">
-          {/* Flowing golden spatial current connecting Steps 01 -> 02 -> 03 */}
+        <div
+          ref={journeySheetRef}
+          style={{ ["--jp" as string]: "0.18" }}
+          className="veyra-ivory-sheet relative pt-12 pb-20 sm:pt-24 sm:pb-36 overflow-hidden"
+        >
+          {/* Decorative blown-glass margin sweep strictly confined to RIGHT edge (ZERO text collision!) */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1200 720"
+            viewBox="0 0 1440 900"
             fill="none"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+            className="pointer-events-none absolute inset-0 h-full w-full hidden md:block"
+            style={{
+              transform: "translate3d(0, calc((var(--jp, 0.2) - 0.5) * -36px), 0)",
+              transition: "transform 180ms linear",
+            }}
           >
             <defs>
-              <linearGradient id="v3JourneyRiver" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#1F4A5A" stopOpacity="0.14" />
-                <stop offset="50%" stopColor="#C9A96B" stopOpacity="0.65" />
-                <stop offset="100%" stopColor="#1F4A5A" stopOpacity="0.24" />
+              <linearGradient id="v4IvoryGlassRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1F4A5A" stopOpacity="0.03" />
+                <stop offset="48%" stopColor="#3E839B" stopOpacity="0.08" />
+                <stop offset="82%" stopColor="#C9A96B" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#1F4A5A" stopOpacity="0.04" />
+              </linearGradient>
+              <linearGradient id="v4IvoryEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+                <stop offset="50%" stopColor="#C9A96B" stopOpacity="0.58" />
+                <stop offset="100%" stopColor="#1F4A5A" stopOpacity="0.30" />
               </linearGradient>
             </defs>
             <path
-              d="M -40 100 C 300 40, 420 330, 620 355 S 960 560, 1240 620"
-              stroke="url(#v3JourneyRiver)"
+              d="M 1185 -30 C 1100 180, 1345 350, 1270 590 C 1220 740, 1315 840, 1385 930 L 1470 930 L 1470 -30 Z"
+              fill="url(#v4IvoryGlassRibbon)"
+            />
+            <path
+              d="M 1185 -30 C 1100 180, 1345 350, 1270 590 C 1220 740, 1315 840, 1385 930"
+              stroke="url(#v4IvoryEdge)"
+              strokeWidth="2.0"
+            />
+            {/* Secondary scroll-drawing champagne thread strictly inside right margin corridor */}
+            <path
+              d="M 1220 -20 C 1140 190, 1370 360, 1295 600 C 1250 745, 1340 840, 1405 925"
+              stroke="#C9A96B"
               strokeWidth="2.6"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray="100"
+              style={{
+                strokeDashoffset: "calc(100 - (var(--jp, 0.2) * 100))",
+                transition: "stroke-dashoffset 140ms linear",
+              }}
             />
           </svg>
+
+          {/* Subtle right-gutter progress rail strictly on mobile (< md, zero text overlap!) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-14 bottom-16 right-3 w-[2px] md:hidden bg-[#1F4A5A]/12 overflow-hidden rounded-full"
+          >
+            <div
+              className="w-full origin-top rounded-full bg-gradient-to-b from-[#1F4A5A]/60 via-[#C9A96B] to-[#1F4A5A]/45"
+              style={{
+                height: "100%",
+                transform: "scaleY(var(--jp, 0.2))",
+                transition: "transform 160ms linear",
+              }}
+            />
+          </div>
+
+          {/* Precision Concentric-Etched Optical Glass Lens (replaces plain circle!) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[7%] top-[14%] hidden lg:block h-[268px] w-[268px]"
+            style={{
+              transform: "translate3d(0, calc((var(--jp, 0.2) - 0.5) * 38px), 0)",
+              transition: "transform 220ms linear",
+            }}
+          >
+            <svg viewBox="0 0 280 280" fill="none" className="h-full w-full">
+              <defs>
+                <radialGradient id="v4LensBody" cx="34%" cy="30%" r="68%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                  <stop offset="48%" stopColor="#F6F1E6" stopOpacity="0.32" />
+                  <stop offset="82%" stopColor="#1F4A5A" stopOpacity="0.09" />
+                  <stop offset="100%" stopColor="#C9A96B" stopOpacity="0.16" />
+                </radialGradient>
+                <linearGradient id="v4LensRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+                  <stop offset="35%" stopColor="#C9A96B" stopOpacity="0.48" />
+                  <stop offset="72%" stopColor="#1F4A5A" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.82" />
+                </linearGradient>
+              </defs>
+              {/* Soft optical contact shadow */}
+              <ellipse cx="146" cy="152" rx="118" ry="118" fill="#0E1A20" fillOpacity="0.045" />
+              {/* Primary curved glass disc */}
+              <circle cx="140" cy="140" r="118" fill="url(#v4LensBody)" stroke="url(#v4LensRim)" strokeWidth="1.8" />
+              {/* Concentric Leica-style etched rings */}
+              <circle cx="140" cy="140" r="98" stroke="#1F4A5A" strokeOpacity="0.14" strokeWidth="1" />
+              <circle cx="140" cy="140" r="76" stroke="#C9A96B" strokeOpacity="0.34" strokeWidth="1" strokeDasharray="3 5" />
+              <circle cx="140" cy="140" r="52" stroke="#1F4A5A" strokeOpacity="0.16" strokeWidth="1" />
+              <circle cx="140" cy="140" r="24" stroke="#7A6032" strokeOpacity="0.26" strokeWidth="1" />
+              {/* Fine compass cardinal ticks */}
+              <line x1="140" y1="22" x2="140" y2="38" stroke="#7A6032" strokeOpacity="0.42" strokeWidth="1.2" />
+              <line x1="140" y1="242" x2="140" y2="258" stroke="#1F4A5A" strokeOpacity="0.28" strokeWidth="1.2" />
+              <line x1="22" y1="140" x2="38" y2="140" stroke="#1F4A5A" strokeOpacity="0.28" strokeWidth="1.2" />
+              <line x1="242" y1="140" x2="258" y2="140" stroke="#7A6032" strokeOpacity="0.42" strokeWidth="1.2" />
+              {/* Directional softbox caustic crescent reflections */}
+              <path d="M 68 92 A 84 84 0 0 1 182 58" stroke="#FFFFFF" strokeOpacity="0.92" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M 192 214 A 84 84 0 0 1 102 224" stroke="#C9A96B" strokeOpacity="0.42" strokeWidth="2.0" strokeLinecap="round" />
+            </svg>
+          </div>
 
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
             <div className="max-w-2xl">
@@ -695,18 +690,22 @@ export function HomeExperience() {
                 return (
                   <div
                     key={step.index}
-                    className={`relative max-w-xl ${offsetCls} transition-opacity duration-500 ${
-                      isLit ? "opacity-100" : "opacity-88"
+                    className={`relative max-w-xl ${offsetCls} transition-all duration-700 ${
+                      isLit ? "opacity-100 translate-y-0" : "opacity-65 translate-y-2"
                     }`}
                   >
-                    <div className="flex items-baseline gap-5">
+                    <div className="flex items-start gap-5">
                       <span
-                        className="text-4xl sm:text-5xl font-light text-[#7A6032] tabular-nums shrink-0"
+                        className={`inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border text-xl font-normal tabular-nums transition-all duration-500 ${
+                          isLit
+                            ? "border-[#C9A96B]/75 bg-white/82 text-[#7A6032] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_12px_28px_-10px_rgba(122,96,50,0.32)]"
+                            : "border-[#1F4A5A]/22 bg-[#F4EFE3]/60 text-[#21424E]/80"
+                        }`}
                         style={{ fontFamily: "var(--font-display)" }}
                       >
                         {step.index}
                       </span>
-                      <div>
+                      <div className="pt-1">
                         <h3
                           className="text-[clamp(1.65rem,2.7vw,2.45rem)] font-normal leading-[1.12] text-[#0E1A20]"
                           style={{ fontFamily: "var(--font-display)" }}
@@ -718,10 +717,10 @@ export function HomeExperience() {
                         </p>
                         <span
                           aria-hidden="true"
-                          className={`mt-5 block h-[1.5px] rounded-full transition-all duration-700 ${
+                          className={`mt-5 block h-[2px] rounded-full transition-all duration-700 ${
                             isLit
                               ? "w-28 bg-gradient-to-r from-[#C9A96B] to-[#1F4A5A]"
-                              : "w-12 bg-[#1F4A5A]/30"
+                              : "w-10 bg-[#1F4A5A]/24"
                           }`}
                         />
                       </div>
@@ -763,31 +762,49 @@ export function HomeExperience() {
         id="card-studio"
         ref={studioRef}
         aria-label="Founding membership card studio"
-        className="relative z-10 scroll-mt-[48px] pt-28 pb-24 sm:pt-36 sm:pb-36 lg:min-h-[96svh] flex items-center"
+        className="relative z-10 scroll-mt-[48px] pt-14 pb-14 sm:pt-24 sm:pb-24 lg:pt-32 lg:pb-32 lg:min-h-[96svh] flex items-center"
       >
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
-          <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="order-2 lg:order-1 lg:col-span-5 rounded-[28px] border border-[#F4EFE3]/10 bg-[#09151C]/78 p-5 backdrop-blur-md lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Eyebrow>Chapter V · Founding Edition</Eyebrow>
-                <StatusBadge tone="demo">Sample Card · Preview</StatusBadge>
-              </div>
-              <h2
-                className="mt-4 text-[clamp(2rem,4vw,3.55rem)] font-normal leading-[1.04] text-[#F4EFE3]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                A membership object crafted to keep.
-              </h2>
-              <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#D3CDC0]">
-                Every verified waitlist member receives a numbered digital founding member card (1012 × 638 ratio) with an opaque QR verification link, ready to export cleanly in square and story formats.
-              </p>
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-14">
+          {/* Compact mobile-only heading above sticky showroom so card + ALL controls share 1 viewport! */}
+          <div className="mb-2.5 sm:mb-3 lg:hidden">
+            <div className="flex flex-wrap items-center gap-2">
+              <Eyebrow>Chapter V · Founding Edition</Eyebrow>
+              <StatusBadge tone="demo">Sample Preview</StatusBadge>
+            </div>
+            <h2
+              className="mt-1.5 sm:mt-2 text-[clamp(1.42rem,6.2vw,2.4rem)] font-normal leading-[1.06] text-[#F4EFE3]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              A membership object crafted to keep.
+            </h2>
+          </div>
 
-              <GlassSurface preset="selector" radius={22} lightweight className="mt-7 p-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid gap-4 lg:gap-12 lg:grid-cols-12 lg:items-center">
+            {/* Compact Controls Panel — fits tightly beneath mobile sticky 3D stage! */}
+            <div className="order-2 lg:order-1 lg:col-span-5 rounded-[24px] lg:rounded-none border border-[#F4EFE3]/12 lg:border-0 bg-[#08131A]/86 lg:bg-transparent p-4 sm:p-5 lg:p-0 backdrop-blur-md lg:backdrop-blur-none">
+              <div className="hidden lg:block">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Eyebrow>Chapter V · Founding Edition</Eyebrow>
+                  <StatusBadge tone="demo">Sample Card · Preview</StatusBadge>
+                </div>
+                <h2
+                  className="mt-4 text-[clamp(2rem,4vw,3.55rem)] font-normal leading-[1.04] text-[#F4EFE3]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  A membership object crafted to keep.
+                </h2>
+                <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#D3CDC0]">
+                  Every verified waitlist member receives a numbered digital founding member card (1012 × 638 ratio) with an opaque QR verification link, ready to export cleanly in square and story formats.
+                </p>
+              </div>
+
+              {/* Unified edition picker (consistent "Deep Teal & Gold" / "Ivory & Teal" naming!) */}
+              <GlassSurface preset="selector" radius={20} lightweight className="lg:mt-7 p-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
                   {(
                     [
                       { id: "professional" as const, title: "Professional", sub: "Deep Teal & Gold" },
-                      { id: "emerging" as const, title: "Student · Founder · Business", sub: "Ivory & Deep Teal" },
+                      { id: "emerging" as const, title: "Student · Founder", sub: "Ivory & Teal" },
                     ]
                   ).map((opt) => {
                     const active = cardVariant === opt.id;
@@ -797,7 +814,7 @@ export function HomeExperience() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleVariantSwitch(opt.id)}
-                        className={`relative min-h-[60px] rounded-[16px] px-4 py-3 text-left cursor-pointer ${
+                        className={`relative min-h-[52px] rounded-[14px] px-3 py-2 text-left cursor-pointer ${
                           active ? "text-[#F4EFE3]" : "text-[#D3CDC0] hover:text-[#F4EFE3]"
                         }`}
                       >
@@ -805,23 +822,29 @@ export function HomeExperience() {
                           <motion.span
                             layoutId="veyra-variant-pill"
                             transition={MOTION_SPRING.morph}
-                            className={`absolute inset-0 -z-10 rounded-[16px] border border-[#EBE0A0]/60 ${
-                              opt.id === "professional" ? "bg-[#1F4A5A]/72" : "bg-[#F4EFE3]/20"
+                            className={`absolute inset-0 -z-10 rounded-[14px] border border-[#EBE0A0]/60 ${
+                              opt.id === "professional" ? "bg-[#1F4A5A]/76" : "bg-[#F4EFE3]/20"
                             }`}
                           />
                         )}
-                        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EBE0A0]">
+                        <span className="block text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#EBE0A0] leading-tight">
                           {opt.title}
                         </span>
-                        <span className="mt-0.5 block text-xs text-[#F4EFE3]/90">{opt.sub}</span>
+                        <span className="mt-0.5 block text-[11.5px] sm:text-xs text-[#F4EFE3]/92 leading-tight">{opt.sub}</span>
                       </button>
                     );
                   })}
                 </div>
               </GlassSurface>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button variant="ghost" size="sm" onClick={handleFlip}>
+              {/* Single compact Flip / Zoom / Reset row (keeps all 4 controls on 1 row down to 320px!) */}
+              <div className="mt-3 lg:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleFlip}
+                  className="px-2.5 sm:px-5 text-[10.5px] sm:text-xs whitespace-nowrap"
+                >
                   <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                   {flipped ? "Show front" : "Flip to QR back"}
                 </Button>
@@ -829,7 +852,7 @@ export function HomeExperience() {
                   type="button"
                   onClick={() => handleZoom(0.25)}
                   aria-label="Zoom card in"
-                  className="veyra-lg-control inline-flex h-11 w-11 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
+                  className="veyra-lg-control inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
                 >
                   <ZoomIn className="h-4 w-4" />
                 </button>
@@ -837,7 +860,7 @@ export function HomeExperience() {
                   type="button"
                   onClick={() => handleZoom(-0.25)}
                   aria-label="Zoom card out"
-                  className="veyra-lg-control inline-flex h-11 w-11 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
+                  className="veyra-lg-control inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </button>
@@ -845,22 +868,33 @@ export function HomeExperience() {
                   type="button"
                   onClick={handleResetCard}
                   aria-label="Reset card view"
-                  className="veyra-lg-control inline-flex h-11 w-11 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
+                  className="veyra-lg-control inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full text-[#F4EFE3] hover:border-[#C9A96B]/60 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-7">
-                <Button href="/join" size="lg" magnetic>
+              <div className="mt-3 lg:mt-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="veyra-lg-control inline-flex items-center rounded-full px-3.5 py-1 text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[#D3CDC0]">
+                  Drag card to rotate · Sample preview
+                </span>
+              </div>
+
+              <div className="mt-4 lg:mt-6">
+                <Button href="/join" size="lg" magnetic className="w-full sm:w-auto justify-center">
                   {VEYRA_COPY.primaryCta}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
 
-            <div ref={dragStageRef} className="order-1 lg:order-2 lg:col-span-7 flex flex-col items-center">
+            {/* Compact sticky mobile showroom stage — tracks exact card Y with zero page scroll conflict! */}
+            <div
+              ref={dragStageRef}
+              className="order-1 lg:order-2 lg:col-span-7 sticky top-[68px] lg:static z-20 flex flex-col items-center pointer-events-none"
+            >
               <div
+                id="card-drag-stage"
                 role="application"
                 aria-label="Interactive 3D founding card preview — drag to rotate"
                 onPointerDown={(e) => {
@@ -877,11 +911,9 @@ export function HomeExperience() {
                   sceneStore.cardDragPitch = Math.max(-0.75, Math.min(0.75, sceneStore.cardDragPitch + dy * 0.006));
                 }}
                 onPointerUp={() => { dragRef.current.active = false; }}
-                className="h-[270px] sm:h-[340px] lg:h-[420px] w-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
+                style={{ touchAction: "none" }}
+                className="pointer-events-auto h-[168px] min-[370px]:h-[210px] sm:h-[260px] lg:h-[min(440px,62vh)] w-[86%] lg:w-full cursor-grab active:cursor-grabbing select-none"
               />
-              <span className="veyra-lg-control mt-4 inline-flex items-center rounded-full px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#D3CDC0]">
-                Drag to rotate · Sample preview only
-              </span>
             </div>
           </div>
         </div>
@@ -891,16 +923,17 @@ export function HomeExperience() {
        * CHAPTER 6 — CLOSING CONVERGENCE (100% uncluttered, ZERO ghost card!)
        * =================================================================== */}
       <section
+        id="closing"
         ref={closingRef}
         aria-label="Claim your founding card"
-        className="relative z-10 py-32 sm:py-44 text-center"
+        className="relative z-10 py-24 sm:py-44 text-center"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 58% 48% at 50% 52%, rgba(19,52,67,0.48) 0%, rgba(7,16,21,0.92) 66%, #071015 100%)",
+              "radial-gradient(ellipse 56% 52% at 50% 48%, rgba(19,52,67,0.34) 0%, transparent 72%)",
           }}
         />
         <div className="relative z-10 mx-auto max-w-3xl px-5 sm:px-8">

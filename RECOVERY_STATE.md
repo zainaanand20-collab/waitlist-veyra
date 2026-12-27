@@ -1,28 +1,38 @@
 # VEYRA — Recovery State
 
-**Checkpoint:** `V3-COMPLETE-LOCAL-REVIEW` (Pass 2 Verified, Local Only — NO Public Deploy)  
+**Checkpoint:** `V4-CP5-COMPLETE-LOCAL-REVIEW` (Local Only — NO Public Deploy for CP5)  
 **Date:** 2026-12-27  
 **Workspace:** `c:\Users\taras\Documents\Veyra`  
-**Branch:** `master` (local Git only, zero remote, zero push)
+**Branch:** `master` (local Git only, zero remote, zero push)  
+**Rollback Tag:** `v3-rollback` → `5bd10e1`
 
 ---
 
 ## Live Services & Artifacts
-- **V3 Local Preview Server:** `http://127.0.0.1:3108` (`next start -p 3108 -H 127.0.0.1`)
-- **V3 Review ZIP:** `C:\Users\taras\Downloads\VEYRA_V3_LIQUID_EXPERIENCE_REVIEW.zip`
+- **V4 CP5 Local Preview Server:** `http://127.0.0.1:3108` (`next start -p 3108 -H 127.0.0.1`)
+- **V4 CP5 Review ZIP:** `C:\Users\taras\Downloads\VEYRA_V4_ARTISTIC_REFINEMENT_REVIEW.zip`
+- **V4 CP4 Vercel Production (Untouched — DO NOT overwrite with CP5 without approval!):** `https://veyra-prototype-sigma.vercel.app`
+- **V3 Archive (Unmodified):** `C:\Users\taras\Downloads\VEYRA_V3_LIQUID_EXPERIENCE_REVIEW.zip` (`5bd10e1`)
 - **V2 Archive (Unmodified):** `C:\Users\taras\Downloads\VEYRA_V2_LIQUID_CONVERGENCE_REVIEW.zip` (`91859f6`)
-- **V2 Vercel Preview (Unmodified — DO NOT overwrite without explicit owner approval!):** `https://veyra-prototype-umd3kp5rc-tarasinghsikh1903-9152s-projects.vercel.app`
 
-## Verified Check Results (Pass 2)
+## Verified Check Results (CP5 Post-Polish Build)
 - `pnpm typecheck`: `0` errors
 - `pnpm lint`: `0` errors, `0` warnings
 - `pnpm test`: `14/14` Vitest passed (`src/tests/unit/domain.test.ts`)
-- `pnpm build`: `11/11` routes (`/` `54.1 kB / 263 kB FLJS`)
-- `.next/static` secret scan: `0` real secrets (2 benign identifiers: `RE_IndirectDiffuse_Lambert`, `RE_REACT_LOADABLE_MANIFEST`)
-- Playwright QA (`v3-qa-report.json` + `v3-pass2-report.json`): `0` genuine console/page errors, intentional 404 isolated (`404`), `0px` overflow across all 11 breakpoints (`320–2560px` + `844×390`), 8 `.webm` clips, 4 exact PNG exports (`1012×638` front+back, `1080×1080`, `1080×1920`).
+- `pnpm build`: `11/11` routes (`/` **`10.8 kB` / `219 kB FLJS`**)
+- Playwright QA (`qa-captures/v4/cp5/v4-cp5-report.json`):
+  - `errors: []`
+  - `replayJumpPx: 0`
+  - `adminInHeaderNav: 0`, `adminInFooter: 1`
+  - `mobileOverflows`: `320×568: 0`, `360×800: 0`, `414×896: 0`
+  - `mobileTouchAction: "none"`, `mobileDragScrollDeltaY: 0`
+  - `exportDims`: `story 1080×1920`, `squareFront 1080×1080`, `cardFront 1012×638`, `cardBack 1012×638`
+  - `routeStatuses`: `/my-card`, `/verify/*`, `/privacy`, `/admin` all `200`
+  - Videos: `v4-desk-uncut-forward-reverse.webm` (`9.89 MB`), `v4-mob-390-card-showroom-demo.webm` (`3.52 MB`)
+  - Visually verified `v4-desk-p2-609-reverse.png` (Ivory QR back + `"Show front"`) & `v4-desk-06-closing.png` (zero ghost card).
 
 ## Open / Pending Owner Actions
-1. Review `VEYRA_V3_LIQUID_EXPERIENCE_REVIEW.zip` and live local preview `http://127.0.0.1:3108`.
-2. Execute real-device hardware test checklist in `docs/v3-liquid-experience/V3_PERFORMANCE_BUDGET.md` on **Dell i7-1355U Iris Xe** & **Samsung Galaxy S22**.
-3. Optionally share `44586.mp4` and `10 Website Effects AI Won't Add Unless You Ask - All 10 Prompts.pdf` if frame-by-frame alignment against those references is wanted.
-4. Explicitly approve before any public / Vercel deployment of V3.
+1. Review `VEYRA_V4_ARTISTIC_REFINEMENT_REVIEW.zip` and live local preview `http://127.0.0.1:3108`.
+2. Decide whether to deploy V4 Checkpoint 5 to production (`https://veyra-prototype-sigma.vercel.app`), overwriting CP4.
+3. Run physical-device checks on **Dell i7-1355U Iris Xe** & **Samsung Galaxy S22** before asserting real-GPU 60fps performance.
+4. Optionally check Vercel **Settings → Deployment Protection** if incognito browsers prompt login on `veyra-prototype-sigma.vercel.app`.

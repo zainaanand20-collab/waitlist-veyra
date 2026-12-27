@@ -9,9 +9,10 @@ import { VEYRA_COLORS } from "@/design/tokens";
 import { MOTION_DURATION } from "@/lib/motion/tokens";
 import { FrameBudgetMonitor, type GpuTier } from "./gpu-tier";
 import { sceneStore, triggerPondRipple } from "./scene-store";
+import { syncHomeSceneFromDOM } from "./homeScrollState";
 import { SilkBackdrop } from "./objects/SilkBackdrop";
-import { HeroSculptureV3 } from "./objects/HeroSculptureV3";
-import { PerspectiveHorizonV3 } from "./objects/PerspectiveHorizonV3";
+import { HeroSculptureV4 } from "./objects/HeroSculptureV4";
+import { PerspectiveHorizonV4 } from "./objects/PerspectiveHorizonV4";
 import { FoundingCard3D } from "./objects/FoundingCard3D";
 import { AmbientMotes } from "./objects/AmbientMotes";
 
@@ -21,6 +22,26 @@ const desiredLook = new THREE.Vector3();
 const tmpBg = new THREE.Color();
 const tmpKeyCol = new THREE.Color();
 const tmpRimCol = new THREE.Color();
+
+// Single continuous 3D camera journey spline (reversible forward/backward across Hero -> Closing!)
+const CAMERA_RAIL_DESKTOP = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.28, 0.10, 6.45),  // 0.00 Hero
+  new THREE.Vector3(0.04, 0.14, 7.15),  // 0.20 Ch 2 Convergence (centered so sculpture stays in gutter!)
+  new THREE.Vector3(0.32, 0.34, 7.10),  // 0.42 Ch 3 Four Perspectives
+  new THREE.Vector3(0.06, -0.04, 7.55), // 0.64 Ch 4 Ivory clearing
+  new THREE.Vector3(0.0, 0.16, 5.95),   // 0.82 Ch 5 Card Studio (macro product rail)
+  new THREE.Vector3(0.0, 0.02, 7.25),   // 1.00 Ch 6 Closing
+]);
+const LOOK_RAIL_DESKTOP = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.16, 0.04, 0.0),
+  new THREE.Vector3(0.0, 0.02, -0.25),
+  new THREE.Vector3(0.28, 0.02, -0.35),
+  new THREE.Vector3(0.0, -0.08, -0.60),
+  new THREE.Vector3(0.0, 0.04, 0.0),
+  new THREE.Vector3(0.0, -0.08, -0.40),
+]);
+const splinePos = new THREE.Vector3();
+const splineLook = new THREE.Vector3();
 
 /**
  * VEYRA V3 SceneDirector:
@@ -145,6 +166,7 @@ export function SceneDirector({
 
   useFrame((_, rawDt) => {
     if (sceneStore.tabHidden) return;
+    if (sceneStore.onHome) syncHomeSceneFromDOM();
     const dt = Math.min(rawDt, 0.05);
     sceneStore.sceneTime += dt;
 
@@ -223,30 +245,49 @@ export function SceneDirector({
     desiredPos.set(0, 0.10, 6.75 * zMul);
     desiredLook.set(0, 0.04, 0);
 
+    const isHomeChapter =
+      ch === "hero" ||
+      ch === "convergence" ||
+      ch === "audience" ||
+      ch === "journey" ||
+      ch === "showcase" ||
+      ch === "closing";
+
     if (ch === "awakening") {
+      // 6-beat opening camera: wide pullback -> smooth push-in -> Beat 5 gentle gallery arc orbit!
       const p = sceneStore.introProgress;
-      desiredPos.set(0, THREE.MathUtils.lerp(0.24, 0.10, p), THREE.MathUtils.lerp(7.85, 6.65, p) * zMul);
-      desiredLook.set(0, 0.04, 0);
-    } else if (ch === "hero") {
-      desiredPos.set(isPortrait ? 0 : 0.25, 0.10, 6.65 * zMul);
-      desiredLook.set(isPortrait ? 0 : 0.15, 0.04, 0);
-    } else if (ch === "convergence") {
-      const cp = sceneStore.convergenceProgress;
-      desiredPos.set(Math.sin(cp * Math.PI) * (isPortrait ? 0.15 : 0.48), 0.14, 7.2 * zMul);
-      desiredLook.set(0, 0.02, 0);
-    } else if (ch === "audience") {
-      const roleShift =
-        sceneStore.activeRole === "professional" ? 0.28 :
-        sceneStore.activeRole === "student" ? -0.24 :
-        sceneStore.activeRole === "founder" ? 0.12 : -0.14;
-      desiredPos.set((isPortrait ? 0 : 0.24) + roleShift * 0.4, 0.36, 7.15 * zMul);
-      desiredLook.set(isPortrait ? 0 : 0.28, 0.02, -0.3);
-    } else if (ch === "showcase") {
-      desiredPos.set(0, 0.14, (6.05 - sceneStore.cardZoom * 0.6) * zMul);
-      desiredLook.set(0, 0.04, 0);
-    } else if (ch === "closing") {
-      desiredPos.set(0, 0.04, 7.45 * zMul);
-      desiredLook.set(0, -0.12, -0.4);
+      const pushIn = THREE.MathUtils.smoothstep(p, 0.0, 0.68);
+      const orbitP = THREE.MathUtils.smoothstep(p, 0.68, 1.0);
+      const orbitArc = Math.sin(orbitP * Math.PI) * (isPortrait ? 0.14 : 0.64);
+      desiredPos.set(
+        (isPortrait ? 0 : 0.22) + orbitArc,
+        THREE.MathUtils.lerp(0.26, 0.10, pushIn) + Math.sin(orbitP * Math.PI) * 0.08,
+        THREE.MathUtils.lerp(8.15, 6.45, pushIn) * zMul
+      );
+      desiredLook.set(isPortrait ? 0 : 0.18, 0.04, 0);
+    } else if (isHomeChapter) {
+      // Smooth continuous scroll-linked spline traversal (ZERO hard section cuts!)
+      const sp = THREE.MathUtils.clamp(sceneStore.pageScroll, 0, 1);
+      CAMERA_RAIL_DESKTOP.getPointAt(sp, splinePos);
+      LOOK_RAIL_DESKTOP.getPointAt(sp, splineLook);
+      desiredPos.set(
+        isPortrait ? 0 : splinePos.x,
+        splinePos.y,
+        (splinePos.z - (ch === "showcase" ? sceneStore.cardZoom * 0.6 : 0)) * zMul
+      );
+      desiredLook.set(isPortrait ? 0 : splineLook.x, splineLook.y, splineLook.z);
+      if (ch === "audience") {
+        const roleShift =
+          sceneStore.activeRole === "professional" ? 0.24 :
+          sceneStore.activeRole === "student" ? -0.20 :
+          sceneStore.activeRole === "founder" ? 0.10 : -0.12;
+        desiredPos.x += roleShift * (isPortrait ? 0.2 : 0.45);
+      }
+      if (camera instanceof THREE.PerspectiveCamera) {
+        const targetFov = 36 + Math.sin(sp * Math.PI) * 1.4 - (ch === "showcase" ? 0.8 : 0);
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 1 - Math.exp(-3.2 * dt));
+        camera.updateProjectionMatrix();
+      }
     } else if (ch === "reveal") {
       const push = THREE.MathUtils.smoothstep(sceneStore.revealElapsed, 1.32, 2.7);
       desiredPos.set(0, THREE.MathUtils.lerp(0.20, 0.14, push), THREE.MathUtils.lerp(7.1, 5.45, push) * zMul);
@@ -284,13 +325,13 @@ export function SceneDirector({
       keyLightRef.current.color.lerp(tmpKeyCol, kCam);
       keyLightRef.current.intensity = THREE.MathUtils.lerp(
         keyLightRef.current.intensity,
-        isIvoryCard ? 1.62 : 1.38,
+        isIvoryCard ? 1.62 : isPortrait ? 1.66 : 1.38,
         kCam
       );
       rimLightRef.current.color.lerp(tmpRimCol, kCam);
       rimLightRef.current.intensity = THREE.MathUtils.lerp(
         rimLightRef.current.intensity,
-        isIvoryCard ? 0.78 : 1.12,
+        isIvoryCard ? 0.80 : isPortrait ? 1.38 : 1.12,
         kCam
       );
     }
@@ -314,11 +355,12 @@ export function SceneDirector({
       <color attach="background" args={[VEYRA_COLORS.inkAbyss]} />
       <fog attach="fog" args={[VEYRA_COLORS.inkAbyss, 9.5, 25]} />
 
-      {/* Instant 0-KB procedural studio lightformers (crisp white/ivory + sapphire rim!) */}
-      <Environment resolution={128} frames={1} environmentIntensity={0.78}>
-        <Lightformer form="rect" intensity={2.4} position={[-4.5, 3.8, 4.4]} scale={[6.5, 3.2, 1]} color="#FFF9EC" />
-        <Lightformer form="rect" intensity={2.0} position={[5.4, 2.0, 3.0]} scale={[5.8, 4.2, 1]} color="#7EC4D9" />
-        <Lightformer form="ring" intensity={1.3} position={[0, 5.4, -2.5]} rotation={[Math.PI / 2, 0, 0]} scale={8.5} color="#EBE0A0" />
+      {/* Instant 0-KB procedural studio lightformers (elongated softboxes for satin gold & blown glass!) */}
+      <Environment resolution={128} frames={1} environmentIntensity={0.84}>
+        <Lightformer form="rect" intensity={3.2} position={[-4.8, 3.8, 4.4]} rotation={[0.2, 0.55, 0.22]} scale={[8.5, 2.2, 1]} color="#FFFBF0" />
+        <Lightformer form="rect" intensity={2.4} position={[5.4, 2.0, 3.0]} rotation={[0, -0.6, -0.15]} scale={[6.8, 2.6, 1]} color="#88D2E8" />
+        <Lightformer form="rect" intensity={1.8} position={[1.2, -3.2, 4.0]} rotation={[-0.6, 0, 0]} scale={[7.2, 1.4, 1]} color="#5CA8C2" />
+        <Lightformer form="ring" intensity={1.4} position={[0, 5.6, -2.2]} rotation={[Math.PI / 2, 0, 0]} scale={9.0} color="#F2E6B2" />
       </Environment>
 
       <ambientLight intensity={0.30} color="#C9DEE6" />
@@ -328,8 +370,8 @@ export function SceneDirector({
 
       <SilkBackdrop tier={tier} />
       {moteCount > 0 && <AmbientMotes count={moteCount} />}
-      <HeroSculptureV3 roughnessMap={maps.roughness} normalMap={maps.normal} />
-      <PerspectiveHorizonV3 roughnessMap={maps.roughness} />
+      <HeroSculptureV4 />
+      <PerspectiveHorizonV4 />
       <FoundingCard3D roughnessMap={maps.roughness} normalMap={maps.normal} />
     </>
   );

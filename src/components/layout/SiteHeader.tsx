@@ -18,7 +18,6 @@ const NAV_LINKS = [
   { href: "/#journey", sectionId: "journey", label: "Journey" },
   { href: "/#card-studio", sectionId: "card-studio", label: "Card" },
   { href: "/my-card", sectionId: "", label: "My Card" },
-  { href: "/admin", sectionId: "", label: "Admin" },
 ];
 
 /**
@@ -173,17 +172,24 @@ export function SiteHeader() {
                   }`}
                 />
               )}
-              {/* Spring-gliding active glass lens indicator */}
+              {/* Sculpted contour-arch active glass droplet lens with meniscus top crest */}
               {active && (
                 <motion.span
                   layoutId="veyra-nav-active"
                   transition={MOTION_SPRING.morph}
-                  className={`absolute inset-0 -z-10 rounded-full border ${
-                    isIvory
-                      ? "border-[#1F4A5A]/22 bg-[#1F4A5A]/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
-                      : "border-[#EBE0A0]/38 bg-[#EBE0A0]/14 shadow-[inset_0_1px_0_rgba(255,253,245,0.28)]"
+                  className={`absolute inset-0 -z-10 rounded-full overflow-hidden ${
+                    isIvory ? "veyra-nav-contour-ivory" : "veyra-nav-contour-dark"
                   }`}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 left-[18%] right-[18%] h-[2px] rounded-full ${
+                      isIvory
+                        ? "bg-gradient-to-r from-transparent via-[#1F4A5A]/45 to-transparent"
+                        : "bg-gradient-to-r from-transparent via-[#FFFDF2]/85 to-transparent"
+                    }`}
+                  />
+                </motion.span>
               )}
               {link.label}
             </Link>

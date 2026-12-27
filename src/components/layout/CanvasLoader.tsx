@@ -80,7 +80,12 @@ export function CanvasLoader() {
       >
         <FallbackStage showEmblem={showEmblem} />
       </div>
-      <VeyraCanvasDynamic onWebglReady={() => setWebglPainted(true)} />
+      <VeyraCanvasDynamic
+        onWebglReady={() => {
+          // Hold SVG match-frame for 160ms so HeroSculptureV4 commits its first GPU frame (zero blank flash!)
+          window.setTimeout(() => setWebglPainted(true), 160);
+        }}
+      />
     </>
   );
 }

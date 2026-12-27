@@ -328,7 +328,7 @@ export function MyCardClient() {
             }}
             className="h-[300px] sm:h-[360px] w-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
           />
-          <span className="mt-3 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/70 px-4 py-1 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
+          <span className="mt-10 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/80 px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
             Drag to rotate · {ROLE_LABELS[bundle.member.role]} Edition
           </span>
 

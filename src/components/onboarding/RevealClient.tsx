@@ -207,7 +207,7 @@ export function RevealClient() {
           className="h-[290px] sm:h-[360px] lg:h-[400px] w-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
         />
         {actionsVisible && (
-          <span className="mt-7 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/75 px-4 py-1 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
+          <span className="mt-10 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/80 px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
             Drag to rotate · {bundleData.variant === "professional" ? "Deep Teal & Gold" : "Ivory & Teal"}
           </span>
         )}

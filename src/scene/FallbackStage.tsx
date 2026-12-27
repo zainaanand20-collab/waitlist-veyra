@@ -1,9 +1,9 @@
 import React from "react";
 
 /**
- * VEYRA V3 — High-Craft Instant SVG Match-Frame Fallback
- * Pure abyssal ink-blue (#071015) -> sapphire (#133443) + soaring vertical-tangent
- * gold ribbons welded into the crisp V apex + outer clear curved optical crescents.
+ * VEYRA V4 — Direction C Instant SVG Match-Frame Fallback
+ * Pure abyssal ink-blue (#071015) -> sapphire (#133443) + undulating satin gold silk wings
+ * wrapped by translucent smoked-sapphire blown-glass curves converging to a clean V tip.
  */
 export function FallbackStage({ showEmblem = true }: { showEmblem?: boolean }) {
   return (
@@ -15,67 +15,73 @@ export function FallbackStage({ showEmblem = true }: { showEmblem?: boolean }) {
         className="absolute inset-0"
         style={{
           background: showEmblem
-            ? "radial-gradient(ellipse 56% 52% at 68% 48%, rgba(19,52,67,0.72) 0%, rgba(10,24,32,0.92) 56%, #071015 100%)"
+            ? "radial-gradient(ellipse 56% 56% at 70% 48%, rgba(19,52,67,0.74) 0%, rgba(10,24,32,0.92) 56%, #071015 100%)"
             : "radial-gradient(ellipse 68% 58% at 50% 42%, rgba(19,52,67,0.44) 0%, rgba(9,21,28,0.94) 58%, #071015 100%)",
         }}
       />
       {showEmblem && (
-      <svg
-        viewBox="0 0 1440 900"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full opacity-90"
-      >
-        <defs>
-          <linearGradient id="fb3GoldL" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#DCC082" stopOpacity="0" />
-            <stop offset="50%" stopColor="#DCC082" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#EBE0A0" stopOpacity="0.98" />
-          </linearGradient>
-          <linearGradient id="fb3GoldR" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#EBE0A0" stopOpacity="0" />
-            <stop offset="50%" stopColor="#EBE0A0" stopOpacity="0.82" />
-            <stop offset="100%" stopColor="#DCC082" stopOpacity="0.96" />
-          </linearGradient>
-          <linearGradient id="fb3Glass" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#9ED5E6" stopOpacity="0.34" />
-            <stop offset="50%" stopColor="#1F4A5A" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#EBE0A0" stopOpacity="0.34" />
-          </linearGradient>
-        </defs>
+        <svg
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          className="h-full w-full opacity-92"
+        >
+          <defs>
+            <linearGradient id="fb4GoldL" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor="#CFAF6E" stopOpacity="0.08" />
+              <stop offset="35%" stopColor="#E4C684" stopOpacity="0.95" />
+              <stop offset="72%" stopColor="#F6ECC2" stopOpacity="0.96" />
+              <stop offset="100%" stopColor="#8E6C30" stopOpacity="0.92" />
+            </linearGradient>
+            <linearGradient id="fb4GoldR" x1="85%" y1="0%" x2="15%" y2="100%">
+              <stop offset="0%" stopColor="#E6D298" stopOpacity="0.08" />
+              <stop offset="40%" stopColor="#F6ECC2" stopOpacity="0.92" />
+              <stop offset="78%" stopColor="#CFAF6E" stopOpacity="0.94" />
+              <stop offset="100%" stopColor="#8E6C30" stopOpacity="0.92" />
+            </linearGradient>
+            <linearGradient id="fb4Glass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#BCE8F6" stopOpacity="0.40" />
+              <stop offset="48%" stopColor="#0F485C" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#F4E7BC" stopOpacity="0.34" />
+            </linearGradient>
+          </defs>
 
-        {/* Outer clear curved optical flank arcs */}
-        <path
-          d="M 835 235 C 760 390, 775 560, 895 660"
-          stroke="url(#fb3Glass)"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 1185 235 C 1260 390, 1245 560, 1125 660"
-          stroke="url(#fb3Glass)"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
+          {/* Back blown sapphire glass drapes */}
+          <path
+            d="M 800 35 C 770 250, 815 470, 995 725 C 895 505, 865 265, 885 45 Z"
+            fill="url(#fb4Glass)"
+          />
+          <path
+            d="M 1245 35 C 1275 250, 1230 470, 1030 725 C 1135 505, 1165 265, 1150 45 Z"
+            fill="url(#fb4Glass)"
+          />
 
-        {/* Soaring vertical-tangent incoming gold streams welded into V shoulders */}
-        <path
-          d="M 815 95 C 845 155, 875 225, 902 294"
-          stroke="url(#fb3GoldL)"
-          strokeWidth="11"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 1205 95 C 1175 155, 1145 225, 1118 294"
-          stroke="url(#fb3GoldR)"
-          strokeWidth="11"
-          strokeLinecap="round"
-        />
+          {/* Undulating satin champagne-gold silk wings */}
+          <path
+            d="M 820 0 C 865 180, 920 390, 1012 710 C 960 470, 940 215, 905 0 Z"
+            fill="url(#fb4GoldL)"
+          />
+          <path
+            d="M 1210 0 C 1165 180, 1110 390, 1018 710 C 1070 470, 1090 215, 1125 0 Z"
+            fill="url(#fb4GoldR)"
+          />
 
-        {/* Sharp converged precision straight-stroke V emblem */}
-        <polygon points="886,292 914,292 1011,602 990,602" fill="#DCC082" />
-        <polygon points="1106,292 1134,292 1030,602 1009,602" fill="#EBE0A0" />
-      </svg>
+          {/* Delicate foreground glass meniscus contour strokes */}
+          <path
+            d="M 825 145 C 805 340, 885 520, 1015 728"
+            stroke="#C4ECF7"
+            strokeOpacity="0.38"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 1205 170 C 1225 360, 1145 530, 1015 728"
+            stroke="#F4E7BC"
+            strokeOpacity="0.34"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
       )}
     </div>
   );

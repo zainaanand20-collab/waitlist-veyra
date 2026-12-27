@@ -75,6 +75,20 @@ export const sceneStore = {
   tabHidden: false,
   /** Trigger to reset showcase orbit */
   resetCardViewFlag: false,
+  /** Pure deterministic live DOM-geometry chapter weights (0..1) — NEVER one-directional events! */
+  weights: {
+    hero: 1,
+    convergence: 0,
+    audience: 0,
+    journey: 0,
+    showcase: 0,
+    closing: 0,
+    footerExit: 0,
+  },
+  /** Live viewport NDC Y center [-1..1] of the mobile sticky Card Studio drag window */
+  mobileStageNdcY: 0.42,
+  /** True only while homepage is mounted so SceneDirector computes live rects cleanly */
+  onHome: false,
   /** Clock time synced by SceneDirector for analytical Pond Ripples */
   sceneTime: 0,
   /** Ring buffer of up to 4 concurrent analytical Pond Ripples */

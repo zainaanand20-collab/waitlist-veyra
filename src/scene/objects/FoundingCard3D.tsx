@@ -203,8 +203,10 @@ export function FoundingCard3D({
 
     const isPro = data.variant === "professional";
     edgeMat.color.set(isPro ? VEYRA_COLORS.gold : VEYRA_COLORS.tealRim);
-    edgeMat.metalness = isPro ? 0.86 : 0.56;
-    edgeMat.roughness = isPro ? 0.38 : 0.44;
+    edgeMat.emissive.set(isPro ? "#3B2B10" : "#12323D");
+    edgeMat.emissiveIntensity = isPro ? 0.32 : 0.22;
+    edgeMat.metalness = isPro ? 0.90 : 0.58;
+    edgeMat.roughness = isPro ? 0.30 : 0.42;
     // Crisp luminous cardstock for Ivory (#F4EFE3), deep satin sheen for Teal
     frontMat.color.set(isPro ? "#FFFFFF" : "#F4EFE3");
     frontMat.metalness = isPro ? 0.46 : 0.03;
@@ -245,16 +247,20 @@ export function FoundingCard3D({
       sceneStore.resetCardViewFlag = false;
     }
 
-    const baseShow =
-      ch === "showcase" || ch === "reveal" || ch === "complete" || ch === "myCard";
-    const visMul = ch === "showcase" ? sceneStore.showcaseVisible : 1;
-    const targetOp = baseShow ? visMul : 0;
+    // P0 FIX: Pure deterministic visibility derived from actual DOM occupancy on home!
+    // Never depends on one-directional ScrollTrigger enter/leave events — scrolling up, down,
+    // stopping at scrollY=4100 (609px vh), or jumping via navbar ALWAYS shows the card identically!
+    const homeCardW = sceneStore.onHome ? sceneStore.weights.showcase : 0;
+    const baseShow = sceneStore.onHome
+      ? homeCardW > 0.01
+      : ch === "reveal" || ch === "complete" || ch === "myCard";
+    const targetOp = sceneStore.onHome ? homeCardW : baseShow ? 1 : 0;
 
-    // HARD deterministic cull on Closing / Footer / non-card chapters (ZERO ghost card bleed!)
+    // Preserves cardVariant, cardFlipped, cardDragYaw, cardDragPitch, and cardZoom across exit/re-entry!
     const prevVisible = g.visible;
     if (!baseShow) {
-      const nextOp = wallClockFade(edgeMat.opacity, 0, wallDtMs, 42);
-      edgeMat.opacity = frontMat.opacity = backMat.opacity = nextOp < 0.08 ? 0 : nextOp;
+      const nextOp = wallClockFade(edgeMat.opacity, 0, wallDtMs, 40);
+      edgeMat.opacity = frontMat.opacity = backMat.opacity = nextOp < 0.04 ? 0 : nextOp;
       g.visible = edgeMat.opacity > 0;
       if (!g.visible && shadowRef.current) {
         shadowMat.uniforms.uOpacity.value = 0;
@@ -262,9 +268,9 @@ export function FoundingCard3D({
       }
       if (!g.visible) return;
     } else {
-      const nextOp = wallClockFade(edgeMat.opacity, targetOp, wallDtMs, targetOp === 0 ? 55 : 95);
+      const nextOp = wallClockFade(edgeMat.opacity, targetOp, wallDtMs, targetOp === 0 ? 45 : 70);
       edgeMat.opacity = frontMat.opacity = backMat.opacity = nextOp;
-      g.visible = edgeMat.opacity > 0.015;
+      g.visible = edgeMat.opacity > 0.01;
     }
 
     if (shadowRef.current) {
@@ -280,14 +286,20 @@ export function FoundingCard3D({
     const t = sceneStore.sceneTime;
 
     const mode: "showcase" | "reveal" | "complete" | "myCard" =
-      ch === "showcase" || ch === "reveal" || ch === "complete" || ch === "myCard"
-        ? ch
-        : "showcase";
+      sceneStore.onHome
+        ? "showcase"
+        : ch === "reveal" || ch === "complete" || ch === "myCard"
+          ? ch
+          : "showcase";
     const place = getCardPlacement(f, camZ, mode);
 
     let posX = place.x;
-    let posY = place.y;
-    let posZ = ch === "showcase" || ch === "myCard" ? sceneStore.cardZoom * 0.6 : 0;
+    // On mobile portrait showcase, track live sticky #card-drag-stage slot so card stays ALWAYS visible with controls!
+    let posY =
+      sceneStore.onHome && f.profile === "mobilePortrait"
+        ? sceneStore.mobileStageNdcY * f.halfH(camZ)
+        : place.y;
+    let posZ = ch === "showcase" || ch === "myCard" ? sceneStore.cardZoom * 0.42 : 0;
     let targetScale = place.scale;
     let baseYaw = ch === "myCard" ? 0.14 : ch === "showcase" ? (f.profile === "desktop" ? -0.18 : -0.06) : -0.06;
     let basePitch = 0.04;
@@ -367,15 +379,18 @@ export function FoundingCard3D({
       shadowMat.uniforms.uSpread.value = THREE.MathUtils.lerp(1.0, 1.22, turn);
     }
 
-    // Subtle Flashlight grazing sheen across interactive tilt (zero static pinpoint dot)
+    // Subtle macro softbox sheen sweep across interactive tilt, flips & variant changes
     if (ch !== "reveal" && !sceneStore.reducedMotion) {
-      const sweepPos = 0.5 + sceneStore.pointerX * 0.65;
+      const sweepPos = 0.5 + sceneStore.pointerX * 0.65 + Math.sin(currentFlipRef.current) * 0.55;
       sheenMat.uniforms.uProgress.value = THREE.MathUtils.lerp(
         sheenMat.uniforms.uProgress.value,
         sweepPos,
         1 - Math.exp(-5 * dt)
       );
-      sheenMat.uniforms.uIntensity.value = Math.min(0.24, Math.abs(sceneStore.pointerX) * 0.18 + Math.abs(flipVelRef.current) * 0.05);
+      sheenMat.uniforms.uIntensity.value = Math.min(
+        0.34,
+        0.08 + Math.abs(sceneStore.pointerX) * 0.20 + Math.abs(flipVelRef.current) * 0.08
+      );
     }
   });
 
@@ -383,11 +398,12 @@ export function FoundingCard3D({
 
   return (
     <>
-      <group ref={groupRef} position={[1.72, 0.14, 0]} visible={false}>
-        <mesh geometry={bodyGeo} material={edgeMat} />
-        <mesh position={[0, 0, faceZ]} geometry={faceGeo} material={frontMat} />
-        <mesh position={[0, 0, faceZ + 0.002]} geometry={sheenGeo} material={sheenMat} />
+      <group ref={groupRef} position={[1.72, 0.24, 0]} visible={false}>
+        <mesh frustumCulled={false} geometry={bodyGeo} material={edgeMat} />
+        <mesh frustumCulled={false} position={[0, 0, faceZ]} geometry={faceGeo} material={frontMat} />
+        <mesh frustumCulled={false} position={[0, 0, faceZ + 0.002]} geometry={sheenGeo} material={sheenMat} />
         <mesh
+          frustumCulled={false}
           position={[0, 0, -faceZ]}
           rotation={[0, Math.PI, 0]}
           geometry={faceGeo}

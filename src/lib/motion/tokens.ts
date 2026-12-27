@@ -15,7 +15,7 @@ export const MOTION_DURATION = {
   standard: 0.34,
   morph: 0.52,
   spatial: 0.92,
-  introSec: 3.2,
+  introSec: 4.6,
   revealSec: 3.8,
   ambientSilkSec: 16.0,
   ambientDriftSec: 24.0,
