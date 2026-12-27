@@ -87,10 +87,17 @@ export default function PrivacyNoticePage() {
               className="text-2xl font-medium text-[#0E1A20]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              5. Contact (Placeholder pending launch)
+              5. Contact
             </h2>
             <p className="mt-2">
-              Privacy enquiries and grievance officer contact details will be published prior to public launch (placeholder: <code>privacy@veyra.example</code>). Independent legal counsel should verify this notice across India and any additional target jurisdictions before collecting real user data.
+              For privacy enquiries, please contact{" "}
+              <a
+                href="mailto:hello.veyra.org@gmail.com"
+                className="font-semibold text-[#1F4A5A] underline underline-offset-4 hover:text-[#0E1A20]"
+              >
+                hello.veyra.org@gmail.com
+              </a>
+              . This draft notice remains pending founder and independent legal review; counsel should verify it across India and any additional target jurisdictions before collecting real user data.
             </p>
           </section>
         </div>

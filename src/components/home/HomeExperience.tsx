@@ -45,7 +45,8 @@ export function HomeExperience() {
 
   const [introPaused, setIntroPaused] = useState(false);
   const [introDone, setIntroDone] = useState(false);
-  const [letterCount, setLetterCount] = useState(0);
+  // 0 = pre-convergence, 1 = V locked, 2..5 = V-E-Y-R-A staggered reveal
+  const [wordmarkStep, setWordmarkStep] = useState(0);
   const [activeRole, setActiveRole] = useState<MemberRole>("professional");
   const [hoveredRole, setHoveredRole] = useState<MemberRole | null>(null);
   const [cardVariant, setCardVariant] = useState<CardVariant>("professional");
@@ -67,7 +68,7 @@ export function HomeExperience() {
 
     if (reducedMotion) {
       setIntroDone(true);
-      setLetterCount(4);
+      setWordmarkStep(5);
       return;
     }
 
@@ -75,14 +76,15 @@ export function HomeExperience() {
       const p = sceneStore.introProgress;
       if (p >= 0.96) {
         setIntroDone(true);
-        setLetterCount(4);
+        setWordmarkStep(5);
         if (sceneStore.chapter === "awakening") {
           sceneStore.chapter = "hero";
         }
-      } else if (p > 0.72) setLetterCount(4);
-      else if (p > 0.64) setLetterCount(3);
-      else if (p > 0.56) setLetterCount(2);
-      else if (p > 0.48) setLetterCount(1);
+      } else if (p > 0.68) setWordmarkStep(5);
+      else if (p > 0.60) setWordmarkStep(4);
+      else if (p > 0.52) setWordmarkStep(3);
+      else if (p > 0.44) setWordmarkStep(2);
+      else if (p > 0.32) setWordmarkStep(1);
     }, 60);
 
     return () => window.clearInterval(id);
@@ -135,7 +137,7 @@ export function HomeExperience() {
       sceneStore.chapter = "awakening";
       setIntroDone(false);
       setIntroPaused(false);
-      setLetterCount(0);
+      setWordmarkStep(0);
       return;
     }
     const next = !introPaused;
@@ -149,7 +151,7 @@ export function HomeExperience() {
     sceneStore.chapter = "hero";
     setIntroDone(true);
     setIntroPaused(false);
-    setLetterCount(4);
+    setWordmarkStep(5);
   };
 
   const handleSelectRole = (role: MemberRole) => {
@@ -223,20 +225,24 @@ export function HomeExperience() {
         />
 
         {/* Awakening Wordmark Beat — ALWAYS position:absolute so Replay Intro NEVER causes layout/scroll jump! */}
+        {/* Centered dead-under the sculptural V (`x_ndc = +0.44` -> 72% desktop width midpoint, full width mobile) */}
         <div
-          className={`pointer-events-none absolute top-[265px] md:top-auto md:bottom-[14%] left-0 right-0 md:left-auto md:right-[14%] lg:right-[18%] z-10 flex justify-center transition-all duration-700 ${
-            introDone || letterCount === 0
+          className={`pointer-events-none absolute top-[260px] sm:top-[270px] md:top-auto md:bottom-[14%] left-0 right-0 md:left-auto md:right-[6%] md:w-[44%] z-10 flex justify-center transition-all duration-700 ${
+            introDone || wordmarkStep === 0
               ? "opacity-0 translate-y-2"
               : "opacity-100 translate-y-0"
           }`}
           aria-hidden={introDone}
         >
+          <span className="sr-only">VEYRA — Where Experience Continues.</span>
           <BrandLogo
             height={26}
-            showV={false}
+            showV
+            vRevealed={wordmarkStep >= 1}
             letterReveal
-            revealedCount={letterCount}
-            showTagline={letterCount >= 4}
+            revealedCount={Math.max(0, wordmarkStep - 1)}
+            showTagline={wordmarkStep >= 5}
+            className="drop-shadow-[0_2px_14px_rgba(4,10,14,0.92)]"
           />
         </div>
 

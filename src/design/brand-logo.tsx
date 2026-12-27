@@ -6,6 +6,7 @@ interface BrandLogoProps {
   tone?: "dark" | "light";
   showTagline?: boolean;
   showV?: boolean;
+  vRevealed?: boolean;
   className?: string;
   letterReveal?: boolean;
   revealedCount?: number;
@@ -21,6 +22,7 @@ export function BrandLogo({
   tone = "dark",
   showTagline = false,
   showV = true,
+  vRevealed = true,
   className = "",
   letterReveal = false,
   revealedCount = 4,
@@ -30,9 +32,10 @@ export function BrandLogo({
   const wordColor = tone === "dark" ? VEYRA_COLORS.ivory : VEYRA_COLORS.ink;
   const subColor = tone === "dark" ? VEYRA_COLORS.ivoryMuted : "#2E4D59";
   const letters = ["E", "Y", "R", "A"];
+  const isVVisible = !letterReveal || vRevealed;
 
   return (
-    <span className={`inline-flex flex-col select-none ${className}`}>
+    <span className={`inline-flex flex-col items-center select-none ${className}`}>
       <span className="inline-flex items-center" style={{ gap: `${height * 0.28}px` }}>
         {showV && (
           <svg
@@ -41,7 +44,12 @@ export function BrandLogo({
             viewBox="0 0 36 40"
             fill="none"
             aria-hidden="true"
-            className="shrink-0"
+            className="shrink-0 transition-[transform,opacity] duration-500"
+            style={{
+              opacity: isVVisible ? 1 : 0,
+              transform: isVVisible ? "translateY(0) scale(1)" : "translateY(10px) scale(0.94)",
+              transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
           >
             {/* Left straight stroke: Primary Gold #C9A96B */}
             <polygon points="1,2 7.2,2 19.2,38 15.2,38" fill={strokeLeft} />
@@ -54,7 +62,6 @@ export function BrandLogo({
           style={{
             fontFamily: "var(--font-wordmark)",
             fontSize: `${height * 0.82}px`,
-            letterSpacing: "0.34em",
             color: wordColor,
           }}
         >
@@ -66,6 +73,7 @@ export function BrandLogo({
                 className="inline-block transition-[transform,opacity] duration-300"
                 style={{
                   opacity: visible ? 1 : 0,
+                  letterSpacing: idx < letters.length - 1 ? "0.34em" : "0",
                   transform: visible ? "translateY(0)" : "translateY(14px)",
                   transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
@@ -78,7 +86,7 @@ export function BrandLogo({
       </span>
       {showTagline && (
         <span
-          className="mt-2 font-sans text-[11px] uppercase tracking-[0.26em]"
+          className="mt-2 font-sans text-[11px] uppercase tracking-[0.26em] text-center"
           style={{ color: subColor }}
         >
           Where Experience Continues.
