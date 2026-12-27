@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0E1A20;
+  --color-ink-abyss: #091116;
+  --color-ink-surface: #13232B;
+  --color-ink-elevated: #182D37;
+  --color-teal: #1F4A5A;
+  --color-teal-deep: #12303B;
+  --color-teal-rim: #3B778C;
+  --color-gold: #C9A96B;
+  --color-gold-light: #EBE0A0;
+  --color-gold-muted: #9F834E;
+  --color-ivory: #F4EFE3;
+  --color-ivory-muted: #C8C2B4;
+  --color-ivory-paper: #FAF7F0;
+  --color-ivory-edge: #E6DEC9;
+  --color-active-dark: #8EC5B6;
+  --color-active-light: #184E43;
+  --color-error-dark: #E08E79;
+  --color-error-light: #8F2F20;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-ui: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-wordmark: var(--font-jost), var(--font-manrope), sans-serif;
+
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-convergence: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #0E1A20;
+  color: #F4EFE3;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0E1A20;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #0E1A20;
+  color: #F4EFE3;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100svh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(201, 169, 107, 0.32);
+  color: #F4EFE3;
+}
+
+/* Crisp WCAG-compliant keyboard focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #EBE0A0;
+  outline-offset: 3px;
+}
+
+/* Subtle luxury hairline borders */
+.veyra-hairline-t {
+  border-top: 1px solid rgba(244, 239, 227, 0.12);
+}
+.veyra-hairline-b {
+  border-bottom: 1px solid rgba(244, 239, 227, 0.12);
+}
+.veyra-hairline-all {
+  border: 1px solid rgba(244, 239, 227, 0.13);
+}
+.veyra-hairline-gold {
+  border: 1px solid rgba(201, 169, 107, 0.38);
+}
+
+/* Editorial legible text scrim over WebGL canvas */
+.veyra-scrim-left {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 17, 22, 0.88) 0%,
+    rgba(14, 26, 32, 0.62) 48%,
+    rgba(14, 26, 32, 0) 100%
+  );
+}
+
+.veyra-scrim-bottom {
+  background: linear-gradient(
+    0deg,
+    rgba(9, 17, 22, 0.94) 0%,
+    rgba(14, 26, 32, 0.72) 55%,
+    rgba(14, 26, 32, 0) 100%
+  );
+}
+
+/* Tactile CTA sheen sweep (purely on hover) */
+.veyra-cta-gold {
+  position: relative;
+  overflow: hidden;
+  background-color: #C9A96B;
+  color: #0E1A20;
+  transition: background-color 240ms var(--ease-architectural),
+    transform 240ms var(--ease-architectural);
+}
+.veyra-cta-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 250, 224, 0.55) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 640ms var(--ease-convergence);
+  pointer-events: none;
+}
+.veyra-cta-gold:hover {
+  background-color: #D8BA7F;
+}
+.veyra-cta-gold:hover::after {
+  transform: translateX(120%);
+}
+.veyra-cta-gold:active {
+  transform: translateY(1px);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #091116;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 169, 107, 0.28);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 169, 107, 0.48);
+}
+
+/* Honor reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

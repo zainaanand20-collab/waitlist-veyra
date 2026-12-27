@@ -1,0 +1,13 @@
+assets-source
+qa-captures
+test-results
+playwright-report
+.next
+node_modules
+.git
+.env
+.env.local
+.env*.local
+scripts/optimize-assets.mjs
+scripts/optimize-textures.py
+scripts/strip_glb.py

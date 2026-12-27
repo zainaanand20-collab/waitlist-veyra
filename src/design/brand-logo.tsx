@@ -1,0 +1,89 @@
+import React from "react";
+import { VEYRA_COLORS } from "@/design/tokens";
+
+interface BrandLogoProps {
+  height?: number;
+  tone?: "dark" | "light";
+  showTagline?: boolean;
+  showV?: boolean;
+  className?: string;
+  letterReveal?: boolean;
+  revealedCount?: number;
+}
+
+/**
+ * Exact VEYRA wordmark specification (PDF p.5, DEC-001 & DEC-002 approved):
+ * - V: two straight precision strokes in #C9A96B and #EBE0A0 (or Teal + Gold on ivory)
+ * - EYRA: thin, widely spaced Jost in #F4EFE3 (or #0E1A20 on light)
+ */
+export function BrandLogo({
+  height = 24,
+  tone = "dark",
+  showTagline = false,
+  showV = true,
+  className = "",
+  letterReveal = false,
+  revealedCount = 4,
+}: BrandLogoProps) {
+  const strokeLeft = tone === "dark" ? VEYRA_COLORS.gold : VEYRA_COLORS.teal;
+  const strokeRight = tone === "dark" ? VEYRA_COLORS.goldLight : VEYRA_COLORS.gold;
+  const wordColor = tone === "dark" ? VEYRA_COLORS.ivory : VEYRA_COLORS.ink;
+  const subColor = tone === "dark" ? VEYRA_COLORS.ivoryMuted : "#2E4D59";
+  const letters = ["E", "Y", "R", "A"];
+
+  return (
+    <span className={`inline-flex flex-col select-none ${className}`}>
+      <span className="inline-flex items-center" style={{ gap: `${height * 0.28}px` }}>
+        {showV && (
+          <svg
+            width={height * 0.92}
+            height={height}
+            viewBox="0 0 36 40"
+            fill="none"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            {/* Left straight stroke: Primary Gold #C9A96B */}
+            <polygon points="1,2 7.2,2 19.2,38 15.2,38" fill={strokeLeft} />
+            {/* Right straight stroke: Light Gold #EBE0A0 */}
+            <polygon points="28.8,2 35,2 20.6,38 16.6,38" fill={strokeRight} />
+          </svg>
+        )}
+        <span
+          className="inline-flex items-center font-light uppercase leading-none"
+          style={{
+            fontFamily: "var(--font-wordmark)",
+            fontSize: `${height * 0.82}px`,
+            letterSpacing: "0.34em",
+            color: wordColor,
+          }}
+        >
+          {letters.map((ch, idx) => {
+            const visible = !letterReveal || idx < revealedCount;
+            return (
+              <span
+                key={ch}
+                className="inline-block transition-all duration-700"
+                style={{
+                  opacity: visible ? 1 : 0,
+                  transform: visible ? "translateY(0)" : "translateY(14px)",
+                  transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+                }}
+              >
+                {ch}
+              </span>
+            );
+          })}
+        </span>
+      </span>
+      {showTagline && (
+        <span
+          className="mt-2 font-sans text-[11px] uppercase tracking-[0.26em]"
+          style={{ color: subColor }}
+        >
+          Where Experience Continues.
+        </span>
+      )}
+    </span>
+  );
+}
