@@ -75,8 +75,9 @@ export function SilkBackdrop({ tier }: { tier: GpuTier }) {
       rArr[i].set(r.x, r.y, r.t0, r.amp);
     }
 
-    // Sunset Scroll continuous palette interpolation
+    // Sunset Scroll continuous palette interpolation (strictly zero ivory bleed outside Ch 4!)
     const ch = sceneStore.chapter;
+    const ivoryActive = ch === "journey";
     let targetBase = "#0C171C";
     let targetDeep = "#143542";
     let targetSheen = "#C9A96B";
@@ -108,17 +109,12 @@ export function SilkBackdrop({ tier }: { tier: GpuTier }) {
       targetIvory = sceneStore.ivoryBlend * 0.92;
       targetSheenInt = 0.32;
     } else if (ch === "showcase") {
-      if (sceneStore.cardVariant === "emerging") {
-        targetBase = "#132933";
-        targetDeep = "#265668";
-        targetSheen = "#EBE0A0";
-        targetSheenInt = 0.34;
-      } else {
-        targetBase = "#0D1C23";
-        targetDeep = "#1B4352";
-        targetSheen = "#C9A96B";
-        targetSheenInt = 0.36;
-      }
+      // Rich dark cyclorama keeps both Teal & luminous Ivory cards sharply framed
+      targetBase = "#0A1419";
+      targetDeep = sceneStore.cardVariant === "emerging" ? "#173744" : "#15323E";
+      targetSheen = "#C9A96B";
+      targetSheenInt = 0.20;
+      targetIvory = 0.0;
     } else if (ch === "closing") {
       targetBase = "#0A1419";
       targetDeep = "#183B48";
@@ -135,6 +131,7 @@ export function SilkBackdrop({ tier }: { tier: GpuTier }) {
     }
 
     const k = 1 - Math.exp(-MOTION_LAMBDA.sunsetColor * dt);
+    const kIvory = ivoryActive ? k * 1.4 : 1 - Math.exp(-9.5 * dt);
     tmpBase.set(targetBase);
     tmpDeep.set(targetDeep);
     tmpSheen.set(targetSheen);
@@ -142,7 +139,8 @@ export function SilkBackdrop({ tier }: { tier: GpuTier }) {
     u.uDeepColor.value.lerp(tmpDeep, k);
     u.uSheenColor.value.lerp(tmpSheen, k);
     u.uSheenIntensity.value = THREE.MathUtils.lerp(u.uSheenIntensity.value, targetSheenInt, k);
-    u.uIvoryMix.value = THREE.MathUtils.lerp(u.uIvoryMix.value, targetIvory, k * 1.4);
+    u.uIvoryMix.value = THREE.MathUtils.lerp(u.uIvoryMix.value, ivoryActive ? targetIvory : 0, kIvory);
+    if (!ivoryActive && u.uIvoryMix.value < 0.02) u.uIvoryMix.value = 0;
   });
 
   return <mesh position={[0, 0, -5.8]} geometry={geometry} material={material} />;

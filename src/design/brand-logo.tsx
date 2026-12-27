@@ -63,7 +63,7 @@ export function BrandLogo({
             return (
               <span
                 key={ch}
-                className="inline-block transition-all duration-700"
+                className="inline-block transition-[transform,opacity] duration-300"
                 style={{
                   opacity: visible ? 1 : 0,
                   transform: visible ? "translateY(0)" : "translateY(14px)",

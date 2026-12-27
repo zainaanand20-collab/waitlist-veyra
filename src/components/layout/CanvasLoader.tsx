@@ -19,26 +19,29 @@ export function CanvasLoader() {
   useEffect(() => {
     let cancelled = false;
     const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+      __veyraRaf2?: number;
     };
 
-    const mount = () => {
-      if (!cancelled) setReady(true);
+    const onPaint = () => {
+      const tid = window.setTimeout(() => {
+        if (!cancelled) setReady(true);
+      }, 240);
+      return tid;
     };
 
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(mount, { timeout: 220 });
-      return () => {
-        cancelled = true;
-        w.cancelIdleCallback?.(id);
-      };
-    }
+    let innerId: number | null = null;
+    const raf1 = window.requestAnimationFrame(() => {
+      const raf2 = window.requestAnimationFrame(() => {
+        innerId = onPaint();
+      });
+      w.__veyraRaf2 = raf2;
+    });
 
-    const tid = window.setTimeout(mount, 120);
     return () => {
       cancelled = true;
-      window.clearTimeout(tid);
+      window.cancelAnimationFrame(raf1);
+      if (w.__veyraRaf2) window.cancelAnimationFrame(w.__veyraRaf2);
+      if (innerId) window.clearTimeout(innerId);
     };
   }, []);
 

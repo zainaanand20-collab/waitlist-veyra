@@ -246,6 +246,7 @@ export function FoundingCard3D({
     const targetOp = baseShow ? visMul : 0;
     const k = 1 - Math.exp(-(baseShow ? 7.0 : 14.0) * dt);
 
+    const prevVisible = g.visible;
     edgeMat.opacity = THREE.MathUtils.lerp(edgeMat.opacity, targetOp, k);
     frontMat.opacity = edgeMat.opacity;
     backMat.opacity = edgeMat.opacity;
@@ -276,15 +277,15 @@ export function FoundingCard3D({
 
     if (ch === "showcase") {
       posX = isMobile ? 0 : 1.72;
-      posY = isMobile ? 1.56 : 0.14;
+      posY = isMobile ? 1.48 : 0.14;
       posZ = sceneStore.cardZoom * 0.65;
-      targetScale = isMobile ? 0.54 : 0.72;
-      baseYaw = -0.2;
+      targetScale = isMobile ? 0.48 : 0.72;
+      baseYaw = isMobile ? -0.1 : -0.2;
     } else if (ch === "myCard") {
       posX = isMobile ? 0 : -1.46;
       posY = isMobile ? 0.42 : 0.18;
       posZ = sceneStore.cardZoom * 0.55;
-      targetScale = isMobile ? 0.58 : 0.64;
+      targetScale = isMobile ? 0.48 : 0.64;
       baseYaw = 0.12;
     } else if (ch === "reveal") {
       const rt = sceneStore.revealElapsed;
@@ -340,13 +341,20 @@ export function FoundingCard3D({
     const finalYaw = baseYaw + currentFlipRef.current + sceneStore.cardDragYaw + tiltY;
     const finalPitch = basePitch + sceneStore.cardDragPitch + tiltX;
 
-    g.position.x = THREE.MathUtils.lerp(g.position.x, posX, k);
-    g.position.y = THREE.MathUtils.lerp(g.position.y, posY + floatY, k);
-    g.position.z = THREE.MathUtils.lerp(g.position.z, posZ, k);
-    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, targetScale, k));
-    g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, finalYaw, k);
-    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, finalPitch, k);
-    g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, 0, k);
+    // Snap card onto target position/scale when emerging from hidden so it never slides in sideways on mobile
+    if (!prevVisible && g.visible) {
+      g.position.set(posX, posY + floatY, posZ);
+      g.scale.setScalar(targetScale);
+      g.rotation.set(finalPitch, finalYaw, 0);
+    } else {
+      g.position.x = THREE.MathUtils.lerp(g.position.x, posX, k);
+      g.position.y = THREE.MathUtils.lerp(g.position.y, posY + floatY, k);
+      g.position.z = THREE.MathUtils.lerp(g.position.z, posZ, k);
+      g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, targetScale, k));
+      g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, finalYaw, k);
+      g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, finalPitch, k);
+      g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, 0, k);
+    }
 
     // Contact shadow tracks card X and widens softly when card rotates near 90 deg
     if (shadowRef.current) {

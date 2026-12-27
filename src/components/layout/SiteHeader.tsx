@@ -28,11 +28,19 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 44);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 44);
+      const j = document.getElementById("journey");
+      if (j && pathname === "/") {
+        const r = j.getBoundingClientRect();
+        const inIvory = r.top < 140 && r.bottom > 85;
+        setSurface((prev) => (prev === (inIvory ? "ivory" : "dark") ? prev : inIvory ? "ivory" : "dark"));
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -94,13 +102,13 @@ export function SiteHeader() {
       >
         <div className="mx-auto max-w-[1320px]">
           <GlassSurface
-            preset={isIvory ? "ivory" : "teal"}
+            preset={isIvory ? "ivory" : "teal-strong"}
             radius={999}
             bevelDepth={16}
             refractScale={scrolled ? 22 : 16}
             aberration={1.8}
             lightweight={pathname.startsWith("/admin")}
-            className="transition-all duration-300"
+            className="transition-all duration-150"
           >
             <div
               className={`flex items-center justify-between gap-3 px-4 sm:px-6 transition-all duration-300 ${
@@ -128,14 +136,14 @@ export function SiteHeader() {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className={`relative inline-flex min-h-[40px] items-center rounded-full px-4 text-[12px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                      className={`relative inline-flex min-h-[40px] items-center rounded-full px-4 text-[12px] font-semibold uppercase tracking-[0.14em] ${
                         active
                           ? isIvory
                             ? "text-[#0E1A20]"
                             : "text-[#EBE0A0]"
                           : isIvory
-                            ? "text-[#24424E] hover:text-[#0E1A20]"
-                            : "text-[#D2CCBE] hover:text-[#F4EFE3]"
+                            ? "text-[#14303B] hover:text-[#0E1A20]"
+                            : "text-[#ECE6D8] hover:text-[#FFFFFF]"
                       }`}
                     >
                       {active && (
@@ -160,7 +168,7 @@ export function SiteHeader() {
                   <button
                     type="button"
                     onClick={() => setInboxOpen(true)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] cursor-pointer transition-colors ${
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] cursor-pointer ${
                       isIvory
                         ? "border-[#1F4A5A]/30 bg-[#1F4A5A]/10 text-[#0E1A20]"
                         : "border-[#C9A96B]/40 bg-[#C9A96B]/12 text-[#EBE0A0] hover:bg-[#C9A96B]/22"
@@ -191,7 +199,7 @@ export function SiteHeader() {
                   onClick={() => setMenuOpen((v) => !v)}
                   aria-expanded={menuOpen}
                   aria-label={menuOpen ? "Close menu" : "Open menu"}
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-full border lg:hidden cursor-pointer transition-colors ${
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-full border lg:hidden cursor-pointer ${
                     isIvory
                       ? "border-[#0E1A20]/20 text-[#0E1A20]"
                       : "border-[#F4EFE3]/22 text-[#F4EFE3]"

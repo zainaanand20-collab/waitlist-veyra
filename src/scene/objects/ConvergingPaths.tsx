@@ -22,17 +22,17 @@ export function ConvergingPaths() {
   const pourRef = useRef<THREE.Mesh>(null);
 
   const assets = useMemo(() => {
-    // Graceful organic S-entry curving directly behind/into V emblem upper legs
+    // Graceful organic S-entry curving cleanly below header pill into V emblem upper legs
     const leftCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-5.6, 3.25, -2.6),
-      new THREE.Vector3(-3.0, 2.05, -0.95),
-      new THREE.Vector3(-1.35, 1.05, -0.25),
+      new THREE.Vector3(-4.9, 2.32, -2.5),
+      new THREE.Vector3(-2.65, 1.55, -0.92),
+      new THREE.Vector3(-1.25, 0.85, -0.25),
       new THREE.Vector3(-0.08, -0.98, -0.18),
     ]);
     const rightCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(5.6, 3.25, -2.35),
-      new THREE.Vector3(3.0, 2.05, -0.95),
-      new THREE.Vector3(1.35, 1.05, -0.25),
+      new THREE.Vector3(4.9, 2.32, -2.28),
+      new THREE.Vector3(2.65, 1.55, -0.92),
+      new THREE.Vector3(1.25, 0.85, -0.25),
       new THREE.Vector3(0.08, -0.98, -0.18),
     ]);
     // Deep-teal + ivory surrounding spatial arc
@@ -210,10 +210,15 @@ export function ConvergingPaths() {
       groupZ = -3.0;
     }
 
-    if (typeof window !== "undefined" && window.innerWidth < 768 && ch === "hero") {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    if (isMobile && ch === "hero") {
       groupX = 0;
-      groupY = 1.68;
+      groupY = 2.12;
       groupZ = -1.65;
+    }
+    if (isMobile && ch === "convergence") {
+      mainOpacity *= 0.34;
+      pourOp *= 0.34;
     }
 
     const kFast = 1 - Math.exp(-10 * dt);

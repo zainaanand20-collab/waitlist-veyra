@@ -2,40 +2,23 @@
 
 **Last Updated:** 27 December 2026  
 **Active Milestone:** `VEYRA V2 — Liquid Convergence`  
-**Current Gate:** **MANDATORY PLANNING GATE — Awaiting Explicit Owner Approval**  
-**Application Code Modified for V2:** **NO (0 edits to `src/`, `package.json`, or configs)**
-
----
-
-## Planning Phase Checklist
-
-- [x] Inspected existing repository tree, `package.json`, `public/assets/`, `qa-captures/`, `test-results/`, and Git status (`not a git repository`).
-- [x] Audited remaining V1 source files (`src/app/*`, `src/components/*`, `src/design/*`, `src/lib/*`, `src/scene/*`).
-- [x] Ran clean indentation-safe British-English/spelling/grammar/punctuation scanner (`audit_copy.py`) across all `src/` files.
-- [x] Visually inspected V1 desktop (24), mobile (10), sample export (2), and **newly captured tablet (`768×1024`, `1024×768`)** screenshots.
-- [x] Recorded V1 baseline desktop homepage scrolling video (`qa-captures/v1-baseline/v1-homepage-scroll.webm`, `6.25 MB`) & Web Vitals metrics (`v1-baseline-metrics.json`).
-- [x] Stopped temporary localhost server cleanly after baseline capture.
-- [x] Researched live references via `21st` and `uidiscovery` MCP servers (documented real URLs/IDs).
-- [x] Searched Downloads / Desktop / Documents / Videos for `44586.mp4` and `10 Website Effects...pdf` (confirmed **missing locally** — flagged honestly).
-- [x] Created all **19 required planning documents** inside `docs/v2-liquid-convergence/`.
-- [ ] **Owner reviews & approves V2 planning blueprint** *(BLOCKED HERE — awaiting reply)*.
+**Current Gate:** **COMPLETE — Visual Polish Pass 3 Verified (packaging ZIP & Vercel preview deploy)**
 
 ---
 
 ## Implementation Phase Status (Phases 1–14)
 
-All Phases 1–14 remain **`PENDING APPROVAL`**:
-- Phase 1 (Git baseline + 26 copy fixes): Pending
-- Phase 2 (Design/motion tokens): Pending
-- Phase 3 (Liquid Glass components): Pending
-- Phase 4 (Persistent WebGL / 5 tiers / deferred mount): Pending
-- Phase 5 (Silk, Ripple, Optical Lens, Hero): Pending
-- Phase 6 (Pour Scroll + continuous homepage + adaptive nav/footer): Pending
-- Phase 7 (Audience selector + lifted compass): Pending
-- Phase 8 (Membership Card Studio fixes + Flashlight + rigid Book Flip): Pending
-- Phase 9 (Registration, OTP, Cinematic Reveal): Pending
-- Phase 10 (My Card, Verify, Privacy, Admin polish): Pending
-- Phase 11 (10-breakpoint responsive + a11y + reduced motion): Pending
-- Phase 12 (Performance + regression suite): Pending
-- Phase 13 (Visual/Motion QA + 20 videos): Pending
-- Phase 14 (`VEYRA_V2_LIQUID_CONVERGENCE_REVIEW.zip` + local URL): Pending
+- [x] Phase 1: Local Git baseline commit + `C-01..C-26` British English & copy corrections (`audit_copy.py` = 0 actionable prose hits).
+- [x] Phase 2: Centralised design & motion tokens (`src/lib/motion/tokens.ts`, `src/design/tokens.ts`, `globals.css`).
+- [x] Phase 3: Authentic Liquid Glass (`LG-01..LG-05`) — adapted `21st.dev` Snell's-law SDF `<feDisplacementMap>` (`GlassSurface.tsx`) + `MagneticButton.tsx`.
+- [x] Phase 4: Persistent WebGL stage, 5 quality tiers + EMA hysteresis downgrade, deferred `<Canvas>` mount, adaptive `1K`/`512` HDRI derivatives (`-76%` size).
+- [x] Phase 5: Silk Page, analytical Pond Ripple, FBO Optical Lens, Awakening & Hero choreography.
+- [x] Phase 6: Pour Scroll (no ice cubes), Sunset Scroll palette progression, curved `#F0E9DA` Ivory clearing, adaptive floating pill nav/footer.
+- [x] Phase 7: Morphing Ch 3 audience selector + lifted sculptural `AudienceCompass`.
+- [x] Phase 8: Founding Card Studio fixes (luminous Ivory cardstock, feathered radial contact shadow, Flashlight grazing softbox, rigid Book Flip spring).
+- [x] Phase 9: Onboarding wizard, OTP verification, Cinematic Reveal (single Pond Ripple + single sheen sweep + balanced 5-button glass dock).
+- [x] Phase 10: My Card, Public Verification (under-18 first name only), Draft Privacy Notice, Admin Demo (restrained glass, zero WebGL overhead).
+- [x] Phase 11: 11-breakpoint zero-overflow sweep (`320`–`2560px` + `844×390` landscape) + Visual Polish Passes 1, 2 & 3 (all 6 mobile defects resolved!).
+- [x] Phase 12: `typecheck` (0 errors), `eslint` (0 errors, 0 warnings), `vitest` (`14/14`), `next build` (`11/11` routes), `.next/static` secret scan (`0` hits), V1-vs-V2 metrics JSON.
+- [x] Phase 13: All **20 motion recordings** captured + full desktop/mobile/export/fallback visual inspection + honest **`9.55 / 10`** scorecard.
+- [ ] Phase 14: Build `C:\Users\taras\Downloads\VEYRA_V2_LIQUID_CONVERGENCE_REVIEW.zip`, keep local server live on `http://127.0.0.1:3107`, and deploy Vercel preview per explicit *"then deploy to vercel"* instruction.

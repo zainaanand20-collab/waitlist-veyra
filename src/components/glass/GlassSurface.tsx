@@ -85,8 +85,8 @@ async function generateRefractionBlobUrl(opts: {
   radius: number;
   bevelDepth: number;
 }): Promise<string> {
-  // Generate at half-res (capped) so resize stays instantaneous and GPU-friendly
-  const maxSide = 512;
+  // Generate at compact resolution (256px max side -> 4x faster initial encode, silky smooth normals!)
+  const maxSide = 256;
   const scaleFactor = Math.min(1, maxSide / Math.max(opts.width, opts.height, 1));
   const W = Math.max(8, Math.round(opts.width * scaleFactor));
   const H = Math.max(8, Math.round(opts.height * scaleFactor));

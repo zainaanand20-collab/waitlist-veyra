@@ -114,8 +114,8 @@ export function AudienceCompass({
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     root.position.x = THREE.MathUtils.lerp(root.position.x, isMobile ? 0 : 2.38, k);
-    root.position.y = THREE.MathUtils.lerp(root.position.y, isMobile ? 1.55 : 0.04, k);
-    root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, isMobile ? 0.50 : 0.76, k));
+    root.position.y = THREE.MathUtils.lerp(root.position.y, isMobile ? 2.08 : 0.04, k);
+    root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, isMobile ? 0.40 : 0.76, k));
 
     const targetYaw = ROLE_ANGLES[sceneStore.activeRole] + sceneStore.pointerX * 0.14;
     wheel.rotation.y = THREE.MathUtils.lerp(wheel.rotation.y, targetYaw, k);

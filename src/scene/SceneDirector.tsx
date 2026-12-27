@@ -376,19 +376,19 @@ export function SceneDirector({
       );
     }
 
-    // Flashlight Mode grazing PointLight tracks pointer across Emblem / Card Studio / My Card
+    // Flashlight Mode grazing PointLight angled off-axis like a softbox (zero dead-centre hotspot!)
     if (flashLightRef.current) {
       const activeFlash =
         ch === "showcase" || ch === "myCard" || ch === "hero" || ch === "complete";
       const fx = sceneStore.reducedMotion
-        ? -1.6
-        : (ch === "showcase" ? 1.72 : ch === "myCard" ? -1.4 : 0.8) + sceneStore.pointerX * 2.6;
-      const fy = sceneStore.reducedMotion ? 0.9 : 0.4 - sceneStore.pointerY * 1.8;
+        ? -2.8
+        : (ch === "showcase" ? 0.4 : ch === "myCard" ? -2.8 : -0.6) + sceneStore.pointerX * 2.2;
+      const fy = sceneStore.reducedMotion ? 1.8 : 1.65 - sceneStore.pointerY * 1.4;
       flashLightRef.current.position.x = THREE.MathUtils.lerp(flashLightRef.current.position.x, fx, 1 - Math.exp(-5.5 * dt));
       flashLightRef.current.position.y = THREE.MathUtils.lerp(flashLightRef.current.position.y, fy, 1 - Math.exp(-5.5 * dt));
       flashLightRef.current.intensity = THREE.MathUtils.lerp(
         flashLightRef.current.intensity,
-        activeFlash ? 0.82 : 0.32,
+        activeFlash ? 0.56 : 0.28,
         lerpRate
       );
     }

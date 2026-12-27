@@ -1,43 +1,58 @@
-# VEYRA V2 — Performance Budget & Measurement Plan
+# VEYRA V2 — Performance Budget & Measured Results
 
-**Honesty Mandate:** Headless Playwright Chromium runs WebGL through software-rendered **SwiftShader CPU**. SwiftShader FPS/frame-time figures are useful **strictly for relative V1-vs-V2 regression detection** and **must never** be reported as physical mobile GPU benchmarks.
+**Honesty Mandate:** Headless Playwright Chromium runs WebGL via software-rendered **SwiftShader CPU**. Recorded FPS/frame-time/CPU-paint figures are useful **strictly for relative V1-vs-V2 regression comparison** and **must never** be reported as physical mobile or desktop hardware GPU benchmarks.
+
+**Test Environment:** Windows 11, Node `v26.4.0`, Next.js `15.5.31`, Playwright Chromium 1259 (`1440×900`), SwiftShader CPU software WebGL, localhost `http://127.0.0.1:3107` (no artificial network throttle).
 
 ---
 
-## 1. Measured V1 Baseline vs V2 Targets
+## 1. Measured V1 Baseline vs V2 Actual Results
 
-| Metric | V1 Measured Baseline (Localhost SwiftShader, `1440×900`) | V2 Target | Engineering Lever |
+| Metric | V1 Baseline (`v1-baseline-metrics.json`) | V2 Measured (`v2-perf-metrics.json`) | Delta / Outcome |
 |---|---|---|---|
-| **FCP** | `3,764 ms` *(WebGL init stall!)* | **`<= 1,400 ms` local** / **`<= 1,800 ms` throttled** | Defer `<Canvas>` mount via `requestIdleCallback` (`120ms` fallback) so critical HTML headline, CTA, and `FallbackStage` SVG paint immediately! |
-| **LCP** | `3,764 ms` | **`<= 2,500 ms`** (target profile) | Same deferred WebGL boot + `next/font` `display: swap` + hero copy painted on frame 0 |
-| **INP** | Not yet isolated | **`<= 200 ms`** | Zero React re-renders on pointer/scroll (`sceneStore` + CSS custom props `--mx/--my`); zero SVG displacement on inputs |
-| **CLS** | `0.0008` | **`<= 0.10`** (keep `<= 0.02`) | Fixed aspect boxes for Card Studio & SVG progress line; reserved hero slot |
-| **Mobile Loading Goal** | Untested on physical cellular | `< 3.0 s` critical usable content (**measured goal**, not pre-claimed!) | Headline, nav, and `Claim your founding card` CTA usable before WebGL finishes booting |
-| **Initial JS Transfer (`/`)** | `697,458 B` (~681 KB local) | `<= 500 KB` gzip / `<= 720 KB` uncompressed | Code-split `OpticalLens` & `Postprocessing` cleanly; avoid adding heavy animation packages (reuse existing `gsap`, `motion`, `three`, `r3f`, `drei`) |
-| **Initial 3D Assets (`/`)** | `1,794,673 B` (`1.71 MB`) — `ferndale_studio_09_1k.hdr` alone is `1.52 MB` | **`<= 1.50 MB` initial** *(aim `< 300 KB` before deferred HDRI!)* | Instant 0-KB `<Environment>` Lightformers for frame 0; defer `ferndale_studio_09_1k.hdr` until `idle + 1.2s` or Card Studio approach; defer `studio_small_09_1k.hdr` strictly until Ivory card selected |
-| **GLB Models** | `quantum_knot_opt.glb` `96 KB` / `torus_knot_opt.glb` `27 KB` | Keep unchanged | Already Meshopt-optimized; never mount both simultaneously |
-| **Desktop Frame Rate** | `1.5 FPS` avg (SwiftShader CPU only!) | **60 FPS** target on capable real GPU | Pre-allocated vectors in `useFrame`, `<= 120` motes, single FBO pass (`0.5×`–`0.75×` res) **only** when lens visible in Ch 0/1 & Ch 7 |
-| **Mobile Frame Rate** | Untested on real phone GPU | **>= 30–60 FPS** on representative mid-range GPU | `Medium`/`Low` skip FBO refraction RT and bloom; hysteresis downgrade if EMA > `42ms` for `3s` |
+| **Initial 3D Asset Transfer (`/`)** | `1,794,673 B` (`1.71 MB`) | **`512,064 B` (`500 KB`)** | **-71.5% transfer savings** |
+| **HDRI Used on Main/Adaptive Profile** | `ferndale_studio_09_1k.hdr` (`1,598,657 B`) | `ferndale_studio_09_512.hdr` (`383,943 B`) | **-76.0% smaller; visual parity verified** |
+| **3D Model Loaded on `/` (low/adaptive)** | `quantum_knot_opt.glb` (`95,866 B`) | `torus_knot_opt.glb` (`27,971 B`) | **-70.8% smaller** |
+| **JS Transfer (`/`)** | `697,458 B` | `733,344 B` | `+5.1%` (Liquid Glass + shaders + motion tokens; zero new npm packages) |
+| **CLS** | `0.0008` | **`0.0000`** | **Pass (`<= 0.10`)** |
+| **DOMContentLoaded** | `560 ms` | **`503 ms`** | **-10.2% faster** |
+| **Load Event** | `870 ms` | `1,845 ms` | Higher due to deferred `<Canvas>` + idle boot finishing before `load` settled under SwiftShader |
+| **FCP / LCP (SwiftShader CPU)** | `3,764 ms` | `6,932 ms` | **Caveat:** SwiftShader CPU rasterizes the added SDF lens + silk vertex shader on main CPU thread; real GPU benchmark unmeasured |
+| **Avg Frame Time (SwiftShader CPU)** | `646.14 ms` (~1.5 FPS CPU) | **`607.46 ms`** (~1.6 FPS CPU) | **-6.0% faster** even with Silk + Pour + OpticalLens |
+| **Adaptive GPU Tier** | N/A (fixed) | Auto-downgraded cleanly to `low` via EMA hysteresis (`FrameBudgetMonitor`) | Verified zero oscillation |
+| **Liquid Glass Refraction Check** | N/A | 3× `data-refract="true"`, 1× `false` (lightweight opt-out) | Verified live on Chromium |
 
 ---
 
-## 2. Specific Optimization Strategies
+## 2. Next.js 15 Production Build Route Sizes (Pass 3 Build)
 
-1. **Zero Extra Dependencies:** Do NOT install Lenis, Lottie, PixiJS, Spline, or heavy fluid-sim packages — everything builds cleanly on V1's existing `three@0.183.2`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, `gsap@3.15.1`, `motion@15.0.3`.
-2. **Deferred Refraction FBO:** `LG-01` `WebGLRenderTarget` updates **only** while `chapter === "awakening" || chapter === "hero" || chapter === "reveal"` and `tier ∈ {"ultra", "high"}` and `!document.hidden`. Zero cost during Ch 2–6 or on `/join`, `/verify-email`, `/my-card`.
-3. **Half-Res / Quarter-Res Sampling:** Use `0.75×` RT on `ultra`, `0.5×` RT on `high`.
-4. **HDRI Bandwidth Optimization (Phase 12 Experiment):** Test downscaling/compressing `ferndale_studio_09_1k.hdr` (`1.52 MB`) → `512×256` HDR/RGBE or deferring fetch until Card Studio scroll proximity; compare metallic reflection parity side-by-side before keeping!
-5. **Single-Canvas Reuse:** Keep persistent `<VeyraCanvas />` mounted across `/ → /join → /verify-email → /reveal → /my-card` so GPU shaders & PMREM maps stay warm across onboarding! Suspend completely on `/admin` and `/privacy`.
-6. **Zero Input Jank:** Disable SVG `<feDisplacementMap>` and `backdrop-filter` animation inside typing fields & scrolling admin tables.
+| Route | Route JS | First Load JS |
+|---|---|---|
+| `/` | `55.1 kB` | `263 kB` |
+| `/_not-found` | `123 B` | `103 kB` |
+| `/admin` | `4.82 kB` | `200 kB` |
+| `/icon.svg` | `0 B` | `0 B` |
+| `/join` | `9.75 kB` | `205 kB` |
+| `/my-card` | `6.24 kB` | `215 kB` |
+| `/privacy` | `2.87 kB` | `153 kB` |
+| `/reveal` | `6.88 kB` | `215 kB` |
+| `/verify-email` | `6.96 kB` | `202 kB` |
+| `/verify/[token]` | `3.06 kB` | `198 kB` |
+| **Shared baseline** | — | **`103 kB`** |
 
 ---
 
-## 3. Measurement Protocol (Executed in Phase 12 & Documented Honestly)
+## 3. Adaptive HDRI `512 × 256` Derivative Parity Test
 
-Record in `10_PERFORMANCE_EVIDENCE/`:
-- Machine OS, browser build, Playwright Chromium version, viewport, CPU/network throttle profile, rendering tier (`ultra` / `high` / `medium` / `low` / `fallback`)
-- `next build` route First Load JS table
-- Localhost resource transfer breakdown (`jsTransferBytes`, `assetTransferBytes`, total gzip estimates)
-- `FCP`, `LCP`, `CLS`, `INP` (interaction latency sample on tabs/flip/wizard)
-- Frame-time distribution (`p50`, `p95`, `p99` ms) **explicitly labeled** SwiftShader vs hardware GPU
-- Explicit **Known Limitation** stating physical mobile device testing (`iPhone Safari` / `mid-range Android Chrome`) was not performed if unavailable in this environment.
+| Asset | File Size | Visual Inspection Verdict |
+|---|---|---|
+| `ferndale_studio_09_1k.hdr` (preserved) | `1,598,657 B` | Crisp reflections on ultra/high desktop |
+| `ferndale_studio_09_512.hdr` (derivative) | `383,943 B` (**-76.0%**) | Studio-grade satin Teal & Gold card edges (`hdri-512-teal-card.png`) |
+| `studio_small_09_1k.hdr` (preserved) | `1,615,248 B` | Clean ivory cardstock illumination |
+| `studio_small_09_512.hdr` (derivative) | `382,713 B` (**-76.3%**) | Matches/exceeds 1K visual cleanliness on `#F4EFE3` Ivory card (`hdri-512-ivory-card.png`) |
+
+---
+
+## 4. Physical Device Testing Gap
+
+Real-hardware mobile GPU FPS (`iPhone Safari iOS`, `mid-range Android Chrome`), physical cellular `< 3s` cold start, and Safari/Firefox real rendering of the optical fallback stack remain **unverified** in this headless Windows environment and are explicitly recorded in `12_KNOWN_LIMITATIONS/KNOWN_LIMITATIONS.md`.

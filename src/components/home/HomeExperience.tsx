@@ -38,6 +38,7 @@ export function HomeExperience() {
   const audRef = useRef<HTMLElement>(null);
   const journeyRef = useRef<HTMLElement>(null);
   const studioRef = useRef<HTMLElement>(null);
+  const dragStageRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef<HTMLElement>(null);
   const dragRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
     active: false,
@@ -107,6 +108,13 @@ export function HomeExperience() {
           lastScrollY = window.scrollY;
           lastTime = now;
           sceneStore.scrollVelocity = Math.max(-4, Math.min(4, (dy / dt) * 1.4));
+          // Authoritative nav surface sync from viewport geometry (immune to fast jump skips!)
+          if (journeyRef.current) {
+            const r = journeyRef.current.getBoundingClientRect();
+            const inIvory = r.top < 140 && r.bottom > 85;
+            emitNavSurface(inIvory ? "ivory" : "dark");
+            if (!inIvory) sceneStore.ivoryBlend = 0;
+          }
         },
       });
 
@@ -160,19 +168,15 @@ export function HomeExperience() {
           scrub: 0.55,
           onEnter: () => {
             setSceneChapter("journey");
-            emitNavSurface("ivory");
           },
           onEnterBack: () => {
             setSceneChapter("journey");
-            emitNavSurface("ivory");
           },
           onLeave: () => {
             sceneStore.ivoryBlend = 0;
-            emitNavSurface("dark");
           },
           onLeaveBack: () => {
             sceneStore.ivoryBlend = 0;
-            emitNavSurface("dark");
           },
           onUpdate: (self) => {
             const p = self.progress;
@@ -207,10 +211,17 @@ export function HomeExperience() {
             emitNavSurface("dark");
           },
           onUpdate: (self) => {
-            // Smooth fade near exit stops mobile card bleeding behind buttons!
             const p = self.progress;
-            sceneStore.showcaseVisible =
-              p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1;
+            const mobile = window.innerWidth < 768;
+            if (mobile && dragStageRef.current) {
+              const dr = dragStageRef.current.getBoundingClientRect();
+              // Fade card cleanly as soon as its drag stage scrolls into header band
+              const vis = dr.bottom < 160 ? 0 : dr.bottom < 320 ? (dr.bottom - 160) / 160 : 1;
+              sceneStore.showcaseVisible = Math.max(0, Math.min(1, vis));
+            } else {
+              sceneStore.showcaseVisible =
+                p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.16) : 1;
+            }
           },
         });
       }
@@ -322,7 +333,7 @@ export function HomeExperience() {
       <section
         id="hero"
         aria-label="VEYRA introduction and hero"
-        className="relative flex min-h-[100dvh] flex-col justify-between pt-[92px] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="relative flex min-h-[100dvh] flex-col justify-between pt-[92px] [@media(max-height:500px)]:pt-[78px] pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <div
           aria-hidden="true"
@@ -334,7 +345,7 @@ export function HomeExperience() {
         />
 
         {/* Quiet reserved top stage for mobile 3D emblem (never sits behind headline!) */}
-        <div aria-hidden="true" className="h-[180px] sm:h-[210px] md:hidden shrink-0" />
+        <div aria-hidden="true" className="h-[195px] sm:h-[215px] md:hidden [@media(max-height:500px)]:hidden shrink-0" />
 
         {/* Awakening Wordmark Beat — floats cleanly above lower hero without pushing layout */}
         <div
@@ -350,7 +361,7 @@ export function HomeExperience() {
             showV={false}
             letterReveal
             revealedCount={letterCount}
-            showTagline
+            showTagline={letterCount >= 4}
           />
         </div>
 
@@ -373,7 +384,7 @@ export function HomeExperience() {
               {VEYRA_COPY.heroSupport}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 [@media(max-height:500px)]:mt-4 flex flex-wrap items-center gap-3.5">
               <Button href="/join" size="lg" magnetic>
                 {VEYRA_COPY.primaryCta}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -422,7 +433,7 @@ export function HomeExperience() {
               </button>
             )}
           </div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#A9B4B8]">
+          <p className={`text-[11px] uppercase tracking-[0.22em] text-[#A9B4B8] transition-opacity duration-500 ${introDone ? "opacity-100" : "opacity-0"}`}>
             {VEYRA_COPY.tagline}
           </p>
         </div>
@@ -435,11 +446,11 @@ export function HomeExperience() {
         id="convergence"
         ref={convRef}
         aria-label="Experience continues"
-        className="relative z-10 py-24 sm:py-36"
+        className="relative z-10 scroll-mt-24 py-24 sm:py-36"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-6 lg:sticky lg:top-28">
+            <div className="lg:col-span-6 lg:sticky lg:top-28 rounded-[24px] bg-[#0B161C]/58 p-4 -mx-2 sm:mx-0 sm:p-0 sm:bg-transparent">
               <Eyebrow>Chapter II · Experience Continues</Eyebrow>
               <h2
                 className="mt-4 text-[clamp(2rem,4.1vw,4.1rem)] font-normal leading-[1.03] tracking-[-0.015em] text-[#F4EFE3]"
@@ -520,7 +531,7 @@ export function HomeExperience() {
         id="people"
         ref={audRef}
         aria-label="Different journeys, shared future"
-        className="relative z-10 py-24 sm:py-36 lg:min-h-[96svh] flex items-center"
+        className="relative z-10 scroll-mt-24 py-24 sm:py-36 lg:min-h-[96svh] flex items-center"
       >
         <div
           aria-hidden="true"
@@ -528,7 +539,7 @@ export function HomeExperience() {
         />
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
           {/* Reserve clear sky above selector on mobile for the rotating 3D compass */}
-          <div aria-hidden="true" className="h-[190px] sm:h-[220px] lg:hidden" />
+          <div aria-hidden="true" className="h-[245px] sm:h-[260px] lg:hidden" />
 
           <div className="max-w-xl">
             <Eyebrow>Chapter III · Different Journeys, Shared Future</Eyebrow>
@@ -539,10 +550,10 @@ export function HomeExperience() {
               Four perspectives. One enduring compass.
             </h2>
 
-            {/* Floating rounded-full Liquid Glass selector with shared-element layoutId pill */}
+            {/* Floating Liquid Glass selector — 28px radius stays capsule on 1-row desktop & clean pill sheet on 2-row mobile */}
             <GlassSurface
               preset="teal"
-              radius={999}
+              radius={28}
               bevelDepth={14}
               refractScale={18}
               aberration={1.6}
@@ -654,7 +665,7 @@ export function HomeExperience() {
         ref={journeyRef}
         data-surface="ivory"
         aria-label="The journey to membership"
-        className="relative z-10 veyra-ivory-clearing py-32 sm:py-44 text-[#0E1A20]"
+        className="relative z-10 scroll-mt-12 veyra-ivory-clearing pt-28 pb-44 sm:pt-36 sm:pb-52 text-[#0E1A20]"
       >
         {/* Subtle organic golden SVG river weaving diagonally behind the 3 steps */}
         <svg
@@ -708,7 +719,7 @@ export function HomeExperience() {
                 <div
                   key={step.index}
                   className={`relative max-w-xl ${offsetCls} transition-opacity duration-500 ${
-                    isLit ? "opacity-100" : "opacity-65"
+                    isLit ? "opacity-100" : "opacity-85"
                   }`}
                 >
                   <div className="flex items-baseline gap-5">
@@ -752,11 +763,11 @@ export function HomeExperience() {
         id="card-studio"
         ref={studioRef}
         aria-label="Founding membership card studio"
-        className="relative z-10 py-24 sm:py-36 lg:min-h-[100svh] flex items-center"
+        className="relative z-10 scroll-mt-20 py-24 sm:py-36 lg:min-h-[100svh] flex items-center"
       >
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="order-2 lg:order-1 lg:col-span-5">
+            <div className="order-2 lg:order-1 lg:col-span-5 rounded-[26px] border border-[#F4EFE3]/10 bg-[#0B161C]/84 p-5 backdrop-blur-md lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
               <div className="flex flex-wrap items-center gap-2.5">
                 <Eyebrow>Chapter V · Founding Edition</Eyebrow>
                 <StatusBadge tone="demo">Sample Card · Preview</StatusBadge>
@@ -863,7 +874,7 @@ export function HomeExperience() {
             </div>
 
             {/* Clean interactive drag stage — caption sits BELOW the card shadow (never overlaps rim!) */}
-            <div className="order-1 lg:order-2 lg:col-span-7 flex flex-col items-center">
+            <div ref={dragStageRef} className="order-1 lg:order-2 lg:col-span-7 flex flex-col items-center">
               <div
                 role="application"
                 aria-label="Interactive 3D founding card preview — drag to rotate"

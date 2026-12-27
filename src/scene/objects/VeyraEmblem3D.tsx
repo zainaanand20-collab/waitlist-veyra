@@ -124,16 +124,16 @@ export function VeyraEmblem3D({ roughnessMap, normalMap }: VeyraEmblem3DProps) {
 
     if (ch === "awakening") {
       const p = sceneStore.introProgress;
-      targetOpacity = THREE.MathUtils.smoothstep(p, 0.26, 0.56);
-      targetScale = THREE.MathUtils.lerp(0.84, isMobile ? 0.62 : 0.98, THREE.MathUtils.smoothstep(p, 0.26, 0.68));
+      targetOpacity = THREE.MathUtils.clamp(0.45 + THREE.MathUtils.smoothstep(p, 0.08, 0.45) * 0.55, 0, 1);
+      targetScale = THREE.MathUtils.lerp(0.88, isMobile ? 0.48 : 0.96, THREE.MathUtils.smoothstep(p, 0.08, 0.55));
       targetX = 0;
-      targetY = isMobile ? 1.52 : 0.34;
+      targetY = isMobile ? 2.02 : 0.24;
     } else if (ch === "hero") {
       targetOpacity = 0.98;
       targetX = isMobile ? 0 : 1.78;
-      targetY = isMobile ? 1.72 : 0.1;
+      targetY = isMobile ? 2.18 : 0.1;
       targetZ = isMobile ? -0.45 : 0.12;
-      targetScale = isMobile ? 0.52 : 0.92;
+      targetScale = isMobile ? 0.44 : 0.92;
       targetRotY = -0.22 + sceneStore.pointerX * 0.18;
     } else if (ch === "reveal") {
       const t = sceneStore.revealElapsed;
