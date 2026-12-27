@@ -3,6 +3,8 @@ import { VEYRA_COLORS } from "@/design/tokens";
 
 interface BrandLogoProps {
   height?: number;
+  /** Optional responsive CSS length (e.g. "clamp(26px, 3vw, 42px)") for crisp scaling without transforms */
+  responsiveHeight?: string;
   tone?: "dark" | "light";
   showTagline?: boolean;
   showV?: boolean;
@@ -19,6 +21,7 @@ interface BrandLogoProps {
  */
 export function BrandLogo({
   height = 24,
+  responsiveHeight,
   tone = "dark",
   showTagline = false,
   showV = true,
@@ -33,19 +36,23 @@ export function BrandLogo({
   const subColor = tone === "dark" ? VEYRA_COLORS.ivoryMuted : "#2E4D59";
   const letters = ["E", "Y", "R", "A"];
   const isVVisible = !letterReveal || vRevealed;
+  const hExpr = responsiveHeight ?? `${height}px`;
 
   return (
-    <span className={`inline-flex flex-col items-center select-none ${className}`}>
-      <span className="inline-flex items-center" style={{ gap: `${height * 0.28}px` }}>
+    <span
+      className={`inline-flex flex-col items-center select-none ${className}`}
+      style={{ ["--bl-h" as string]: hExpr }}
+    >
+      <span className="inline-flex items-center" style={{ gap: "calc(var(--bl-h) * 0.28)" }}>
         {showV && (
           <svg
-            width={height * 0.92}
-            height={height}
             viewBox="0 0 36 40"
             fill="none"
             aria-hidden="true"
             className="shrink-0 transition-[transform,opacity] duration-500"
             style={{
+              width: "calc(var(--bl-h) * 0.92)",
+              height: "var(--bl-h)",
               opacity: isVVisible ? 1 : 0,
               transform: isVVisible ? "translateY(0) scale(1)" : "translateY(10px) scale(0.94)",
               transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -61,7 +68,7 @@ export function BrandLogo({
           className="inline-flex items-center font-light uppercase leading-none"
           style={{
             fontFamily: "var(--font-wordmark)",
-            fontSize: `${height * 0.82}px`,
+            fontSize: "calc(var(--bl-h) * 0.82)",
             color: wordColor,
           }}
         >
@@ -86,7 +93,7 @@ export function BrandLogo({
       </span>
       {showTagline && (
         <span
-          className="mt-2 font-sans text-[11px] uppercase tracking-[0.26em] text-center"
+          className="mt-2 font-sans text-[11px] md:text-[12px] uppercase tracking-[0.26em] text-center"
           style={{ color: subColor }}
         >
           Where Experience Continues.

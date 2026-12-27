@@ -227,7 +227,7 @@ export function HomeExperience() {
         {/* Awakening Wordmark Beat — ALWAYS position:absolute so Replay Intro NEVER causes layout/scroll jump! */}
         {/* Centered dead-under the sculptural V (`x_ndc = +0.44` -> 72% desktop width midpoint, full width mobile) */}
         <div
-          className={`pointer-events-none absolute top-[260px] sm:top-[270px] md:top-auto md:bottom-[14%] left-0 right-0 md:left-auto md:right-[6%] md:w-[44%] z-10 flex justify-center transition-all duration-700 ${
+          className={`pointer-events-none absolute top-[260px] sm:top-[270px] md:top-auto md:bottom-[11%] left-0 right-0 md:left-auto md:right-[6%] md:w-[44%] z-10 flex justify-center transition-all duration-700 ${
             introDone || wordmarkStep === 0
               ? "opacity-0 translate-y-2"
               : "opacity-100 translate-y-0"
@@ -237,6 +237,7 @@ export function HomeExperience() {
           <span className="sr-only">VEYRA — Where Experience Continues.</span>
           <BrandLogo
             height={26}
+            responsiveHeight="clamp(26px, 3vw, 42px)"
             showV
             vRevealed={wordmarkStep >= 1}
             letterReveal
