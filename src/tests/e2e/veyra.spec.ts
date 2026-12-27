@@ -84,7 +84,7 @@ test.describe("VEYRA Complete Visual & Functional QA", () => {
     await page.screenshot({ path: path.join(OUT, `${prefix}-06-card-teal-back.png`) });
 
     await page.getByRole("button", { name: /Show front/i }).click();
-    await page.getByRole("button", { name: /Student · Founder/i }).click();
+    await page.getByRole("button", { name: /Student · Founder.*Small Business/i }).click();
     await page.waitForTimeout(2600);
     await page.screenshot({ path: path.join(OUT, `${prefix}-07-card-ivory-front.png`) });
 

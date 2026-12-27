@@ -803,18 +803,29 @@ export function HomeExperience() {
                 <div className="grid grid-cols-2 gap-1.5">
                   {(
                     [
-                      { id: "professional" as const, title: "Professional", sub: "Deep Teal & Gold" },
-                      { id: "emerging" as const, title: "Student · Founder", sub: "Ivory & Teal" },
+                      {
+                        id: "professional" as const,
+                        desktopTitle: "Professional",
+                        mobileLines: ["Professional"],
+                        sub: "Deep Teal & Gold",
+                      },
+                      {
+                        id: "emerging" as const,
+                        desktopTitle: "Student · Founder · Small Business",
+                        mobileLines: ["Student · Founder", "& Small Business"],
+                        sub: "Ivory & Teal",
+                      },
                     ]
                   ).map((opt) => {
                     const active = cardVariant === opt.id;
+                    const isEmerging = opt.id === "emerging";
                     return (
                       <button
                         key={opt.id}
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleVariantSwitch(opt.id)}
-                        className={`relative min-h-[52px] rounded-[14px] px-3 py-2 text-left cursor-pointer ${
+                        className={`relative flex min-h-[54px] flex-col justify-center rounded-[14px] px-2.5 sm:px-3 py-2 text-left cursor-pointer ${
                           active ? "text-[#F4EFE3]" : "text-[#D3CDC0] hover:text-[#F4EFE3]"
                         }`}
                       >
@@ -827,10 +838,27 @@ export function HomeExperience() {
                             }`}
                           />
                         )}
-                        <span className="block text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#EBE0A0] leading-tight">
-                          {opt.title}
+                        <span
+                          className={`block font-semibold uppercase text-[#EBE0A0] leading-[1.2] ${
+                            isEmerging
+                              ? "text-[9.5px] sm:text-[10px] tracking-[0.04em] sm:tracking-[0.07em]"
+                              : "text-[10.5px] sm:text-[11px] tracking-[0.12em]"
+                          }`}
+                        >
+                          <span className="hidden sm:inline">{opt.desktopTitle}</span>
+                          <span className="sm:hidden">
+                            {opt.mobileLines[0]}
+                            {opt.mobileLines[1] ? (
+                              <>
+                                <br />
+                                {opt.mobileLines[1]}
+                              </>
+                            ) : null}
+                          </span>
                         </span>
-                        <span className="mt-0.5 block text-[11.5px] sm:text-xs text-[#F4EFE3]/92 leading-tight">{opt.sub}</span>
+                        <span className="mt-0.5 block text-[11px] sm:text-xs text-[#F4EFE3]/92 leading-tight">
+                          {opt.sub}
+                        </span>
                       </button>
                     );
                   })}
