@@ -170,7 +170,7 @@ export function RevealClient() {
           <button
             type="button"
             onClick={skipReveal}
-            className="veyra-glass-adaptive inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EBE0A0] cursor-pointer"
+            className="veyra-lg-control inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EBE0A0] cursor-pointer"
           >
             <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
             Skip to card
@@ -207,7 +207,7 @@ export function RevealClient() {
           className="h-[290px] sm:h-[360px] lg:h-[400px] w-full cursor-grab active:cursor-grabbing select-none touch-pan-y"
         />
         {actionsVisible && (
-          <span className="mt-3 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/65 px-4 py-1 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
+          <span className="mt-7 rounded-full border border-[#F4EFE3]/15 bg-[#0E1A20]/75 px-4 py-1 text-[11px] uppercase tracking-[0.16em] text-[#D2CCBE] backdrop-blur-md">
             Drag to rotate · {bundleData.variant === "professional" ? "Deep Teal & Gold" : "Ivory & Teal"}
           </span>
         )}

@@ -32,8 +32,9 @@ export function VerifyPublicClient({ token }: { token: string }) {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col justify-center px-5 pt-28 pb-20 sm:px-8">
-      <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-7 sm:p-10">
-        <span className="veyra-glass-refract-ring" aria-hidden="true" />
+      <div className="veyra-glass-shell veyra-lg-vessel rounded-[30px] p-7 sm:p-10">
+        <span className="veyra-lg-prism-rim" aria-hidden="true" />
+        <span className="veyra-lg-top-lip" aria-hidden="true" />
         <div className="relative z-10">
         <div className="flex items-center justify-between gap-4 border-b border-[#F4EFE3]/12 pb-6">
           <BrandLogo height={20} />

@@ -168,8 +168,9 @@ export function MyCardClient() {
   if (deletedState) {
     return (
       <div className="mx-auto max-w-lg px-5 pt-32 pb-20">
-        <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-8 text-center">
-          <span className="veyra-glass-refract-ring" aria-hidden="true" />
+        <div className="veyra-glass-shell veyra-lg-vessel rounded-[30px] p-8 text-center">
+          <span className="veyra-lg-prism-rim" aria-hidden="true" />
+          <span className="veyra-lg-top-lip" aria-hidden="true" />
           <div className="relative z-10">
           <CheckCircle2 className="mx-auto h-10 w-10 text-[#8EC5B6]" />
           <h1
@@ -210,7 +211,7 @@ export function MyCardClient() {
 
         <form
           onSubmit={handleRequestLink}
-          className="veyra-glass-shell veyra-glass-teal-strong mt-6 space-y-4 rounded-[28px] p-6 sm:p-7"
+          className="veyra-glass-shell veyra-lg-vessel mt-6 space-y-4 rounded-[30px] p-6 sm:p-7"
         >
           <div className="relative z-10 space-y-4">
           <div>
@@ -378,7 +379,7 @@ export function MyCardClient() {
         <div className="lg:col-span-5 space-y-6">
           <form
             onSubmit={handleSaveProfile}
-            className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-6 space-y-4 font-sans"
+            className="veyra-glass-shell veyra-lg-vessel rounded-[30px] p-6 space-y-4 font-sans"
           >
             <h2
               className="text-2xl font-normal text-[#F4EFE3]"
@@ -438,7 +439,7 @@ export function MyCardClient() {
             </Button>
           </form>
 
-          <div className="veyra-glass-shell veyra-glass-teal-strong rounded-[28px] p-6 space-y-4">
+          <div className="veyra-glass-shell veyra-lg-vessel rounded-[30px] p-6 space-y-4">
             <h2
               className="text-2xl font-normal text-[#F4EFE3]"
               style={{ fontFamily: "var(--font-display)" }}

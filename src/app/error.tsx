@@ -12,7 +12,10 @@ export default function GlobalError({
 }) {
   return (
     <div className="flex min-h-[80svh] items-center justify-center px-6 pt-24 pb-16">
-      <div className="veyra-glass-shell veyra-glass-teal-strong max-w-lg rounded-[28px] border border-[#E89A86]/35 p-8 text-center">
+      <div className="veyra-glass-shell veyra-lg-vessel max-w-lg rounded-[28px] border border-[#E89A86]/35 p-8 text-center">
+        <span className="veyra-lg-prism-rim" aria-hidden="true" />
+        <span className="veyra-lg-top-lip" aria-hidden="true" />
+        <div className="relative z-10">
         <Eyebrow tone="gold">Unexpected Error</Eyebrow>
         <h1
           className="mt-3 text-3xl text-[#F4EFE3]"
@@ -28,6 +31,7 @@ export default function GlobalError({
           <Button href="/" variant="ghost">
             Return home
           </Button>
+        </div>
         </div>
       </div>
     </div>

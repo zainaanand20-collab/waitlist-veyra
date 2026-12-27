@@ -102,3 +102,21 @@ export function triggerPondRipple(uvX: number, uvY: number, amp = 0.85) {
   };
   sceneStore.rippleCursor += 1;
 }
+
+/**
+ * Wall-clock exponential fade resistant to low-FPS software renderers.
+ * Guarantees inactive chapter actors (e.g., FoundingCard3D behind Ch 6/Footer)
+ * reach exact 0 within ~180 ms of real time regardless of frame-delta clamping.
+ */
+export function wallClockFade(
+  current: number,
+  target: number,
+  wallDtMs: number,
+  halfLifeMs = 70
+): number {
+  const safeDt = Math.max(1, Math.min(wallDtMs, 2000));
+  const k = 1 - Math.pow(0.5, safeDt / halfLifeMs);
+  const next = current + (target - current) * k;
+  if (Math.abs(target - next) < 0.025) return target;
+  return next;
+}

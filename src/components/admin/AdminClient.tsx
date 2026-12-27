@@ -139,7 +139,7 @@ export function AdminClient() {
             { label: "Revoked Cards", value: revokedCount },
             { label: "Under-18 (Pending 2027)", value: minorCount },
           ].map((stat) => (
-            <div key={stat.label} className="veyra-glass-adaptive rounded-[20px] px-5 py-4">
+            <div key={stat.label} className="veyra-lg-vessel rounded-[20px] px-5 py-4 border border-[#F4EFE3]/10">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D2CCBE]">
                 {stat.label}
               </p>

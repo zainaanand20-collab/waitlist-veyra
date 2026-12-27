@@ -33,7 +33,7 @@ class CanvasErrorBoundary extends Component<
  * Single persistent global WebGL stage mounted once inside RootLayout.
  * Suspends cleanly on reading/table routes (/admin, /privacy) and background tabs.
  */
-export function VeyraCanvas() {
+export function VeyraCanvas({ onWebglReady }: { onWebglReady?: () => void }) {
   const pathname = usePathname();
   const [tier, setTier] = useState<GpuTier | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -102,7 +102,7 @@ export function VeyraCanvas() {
 
   if (suspended) return null;
   if (tier === null || tier === "fallback" || contextLost) {
-    return <FallbackStage />;
+    return <FallbackStage showEmblem={pathname === "/"} />;
   }
 
   const dpr: [number, number] =
@@ -114,8 +114,7 @@ export function VeyraCanvas() {
           ? [1, 1.5]
           : [1, 1.25];
 
-  const enableComposer =
-    (tier === "ultra" || tier === "high") && !sceneStore.reducedMotion;
+  const enableComposer = tier === "ultra" && !sceneStore.reducedMotion;
 
   return (
     <div
@@ -123,7 +122,7 @@ export function VeyraCanvas() {
       data-gpu-tier={tier}
       className="pointer-events-none fixed inset-0 z-0"
     >
-      <CanvasErrorBoundary fallback={<FallbackStage />}>
+      <CanvasErrorBoundary fallback={<FallbackStage showEmblem={pathname === "/"} />}>
         <Canvas
           dpr={dpr}
           camera={{ position: [0, 0.2, 8.1], fov: 36, near: 0.1, far: 48 }}
@@ -144,28 +143,21 @@ export function VeyraCanvas() {
             };
             dom.addEventListener("webglcontextlost", handleLost, false);
             dom.addEventListener("webglcontextrestored", handleRestored, false);
+            if (onWebglReady) {
+              requestAnimationFrame(() => requestAnimationFrame(onWebglReady));
+            }
           }}
         >
           <SceneDirector tier={tier} onDowngrade={handleDowngrade} />
-          {enableComposer && tier === "ultra" && (
+          {enableComposer && (
             <EffectComposer multisampling={0}>
               <Bloom
                 mipmapBlur
-                luminanceThreshold={1.28}
-                intensity={0.14}
-                radius={0.42}
+                luminanceThreshold={1.32}
+                intensity={0.10}
+                radius={0.38}
               />
-              <Vignette eskil={false} offset={0.32} darkness={0.38} />
-            </EffectComposer>
-          )}
-          {enableComposer && tier === "high" && (
-            <EffectComposer multisampling={0}>
-              <Bloom
-                mipmapBlur
-                luminanceThreshold={1.28}
-                intensity={0.12}
-                radius={0.42}
-              />
+              <Vignette eskil={false} offset={0.34} darkness={0.32} />
             </EffectComposer>
           )}
         </Canvas>

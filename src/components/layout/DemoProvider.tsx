@@ -110,9 +110,10 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
           <div
             role="status"
             aria-live="polite"
-            className="veyra-glass-shell veyra-glass-teal-strong fixed bottom-6 right-6 z-[60] max-w-sm rounded-2xl px-5 py-3.5 text-sm text-[#F4EFE3]"
+            className="veyra-glass-shell veyra-lg-modal fixed bottom-6 right-6 z-[60] max-w-sm rounded-2xl px-5 py-3.5 text-sm text-[#F4EFE3]"
           >
-            <span className="veyra-glass-refract-ring" aria-hidden="true" />
+            <span className="veyra-lg-prism-rim" aria-hidden="true" />
+            <span className="veyra-lg-top-lip" aria-hidden="true" />
             <span className="relative z-10">{toast}</span>
           </div>
         )}

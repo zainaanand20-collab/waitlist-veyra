@@ -21,7 +21,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "veyra-cta-gold font-semibold",
   ghost:
-    "veyra-glass-adaptive text-[#F4EFE3] hover:border-[#C9A96B]/60 hover:text-[#EBE0A0] hover:bg-[#14303B]/72 active:scale-[0.975] transition-all duration-200",
+    "veyra-lg-control text-[#F4EFE3] hover:border-[#C9A96B]/60 hover:text-[#EBE0A0] hover:bg-[#133443]/62 active:scale-[0.972] transition-all duration-200",
   teal:
     "border border-[#3B778C]/65 bg-gradient-to-b from-[#255769] to-[#1A3F4D] text-[#F4EFE3] shadow-[inset_0_1px_0_rgba(244,239,227,0.22)] hover:brightness-110 active:scale-[0.975] transition-all duration-200",
   danger:
@@ -177,9 +177,10 @@ export function ModalDialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.28, ease: MOTION_EASE.standard }}
-            className={`veyra-glass-shell veyra-glass-teal-strong relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-[28px] p-6 sm:p-8 ${maxWidth}`}
+            className={`veyra-glass-shell veyra-lg-modal relative z-10 max-h-[90dvh] w-full overflow-y-auto rounded-[28px] p-6 sm:p-8 ${maxWidth}`}
           >
-            <span className="veyra-glass-refract-ring" aria-hidden="true" />
+            <span className="veyra-lg-prism-rim" aria-hidden="true" />
+            <span className="veyra-lg-top-lip" aria-hidden="true" />
             <div className="relative z-10">
               <div className="flex items-start justify-between gap-4 border-b border-[#F4EFE3]/12 pb-4">
                 <div>
@@ -222,8 +223,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="veyra-glass-shell veyra-glass-teal rounded-[28px] p-8 sm:p-12 text-center">
-      <span className="veyra-glass-refract-ring" aria-hidden="true" />
+    <div className="veyra-glass-shell veyra-lg-vessel rounded-[28px] p-8 sm:p-12 text-center">
+      <span className="veyra-lg-prism-rim" aria-hidden="true" />
+      <span className="veyra-lg-top-lip" aria-hidden="true" />
       <div className="relative z-10">
         <h3
           className="text-2xl text-[#F4EFE3]"

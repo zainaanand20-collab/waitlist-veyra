@@ -6,22 +6,27 @@
 
 export const VEYRA_COLORS = {
   ink: "#0E1A20",
-  inkAbyss: "#091116",
-  inkSurface: "#13232B",
-  inkElevated: "#182D37",
+  inkAbyss: "#071015",
+  inkSurface: "#11222B",
+  inkElevated: "#162C37",
+  /** Cool abyssal sapphire-teal shadow midtone (prevents V2 olive/brown washes!) */
+  sapphire: "#133443",
   teal: "#1F4A5A",
-  tealDeep: "#12303B",
-  tealRim: "#3B778C",
-  /** Approved primary brand gold (DEC-001) */
+  tealDeep: "#0F2935",
+  tealRim: "#3E839B",
+  /** Approved primary brand gold (DEC-001) — reserved strictly for metallic highlights & solids */
   gold: "#C9A96B",
   goldLight: "#EBE0A0",
   goldMuted: "#9F834E",
+  /** Darkened gold achieving WCAG AA (>=4.5:1) for small text over #F4EFE3 Ivory */
+  goldIvoryAA: "#7A6032",
   ivory: "#F4EFE3",
-  ivoryMuted: "#D2CCBE",
-  textMuted: "#A9B4B8",
+  ivoryMuted: "#D3CDC0",
+  textMuted: "#A4B4BC",
   ivoryPaper: "#FAF7F0",
   ivoryEdge: "#E6DEC9",
-  ivoryClearing: "#F0E9DA",
+  ivoryClearing: "#F4EFE3",
+  ivoryInkSecondary: "#21424E",
   // Restrained semantic tokens harmonised to VEYRA palette
   statusActiveDark: "#8EC5B6",
   statusActiveLight: "#184E43",
@@ -29,13 +34,20 @@ export const VEYRA_COLORS = {
   statusWarnLight: "#6E5420",
   statusErrorDark: "#E89A86",
   statusErrorLight: "#8F2F20",
-  // Optical Liquid Glass tokens (LG-01..LG-04 HTML mirrors)
+  // V3 True Optical Liquid Glass tokens (LG-01..LG-06)
+  glassTintNavDark: "rgba(11, 27, 36, 0.34)",
+  glassTintNavIvory: "rgba(250, 247, 240, 0.62)",
+  glassTintSelector: "rgba(12, 30, 40, 0.32)",
+  glassTintVessel: "rgba(10, 23, 30, 0.56)",
+  glassTintModal: "rgba(9, 20, 27, 0.78)",
+  glassEdgeTop: "rgba(255, 253, 245, 0.36)",
+  glassEdgeBottom: "rgba(201, 169, 107, 0.22)",
+  glassEdgeCool: "rgba(110, 192, 216, 0.24)",
+  // Backwards-compatible aliases
   glassTintClear: "rgba(244, 239, 227, 0.045)",
-  glassTintTeal: "rgba(18, 46, 57, 0.56)",
-  glassTintTealStrong: "rgba(14, 26, 32, 0.78)",
-  glassTintIvory: "rgba(244, 239, 227, 0.72)",
-  glassEdgeTop: "rgba(244, 239, 227, 0.30)",
-  glassEdgeBottom: "rgba(201, 169, 107, 0.18)",
+  glassTintTeal: "rgba(12, 30, 40, 0.32)",
+  glassTintTealStrong: "rgba(10, 23, 30, 0.58)",
+  glassTintIvory: "rgba(250, 247, 240, 0.64)",
 } as const;
 
 export const VEYRA_COPY = {

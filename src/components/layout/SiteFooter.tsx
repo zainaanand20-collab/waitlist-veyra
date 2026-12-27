@@ -37,7 +37,7 @@ export function SiteFooter() {
   return (
     <>
       {/* Organic curved convergence edge flowing cleanly into the closing basin */}
-      <footer className="relative z-20 overflow-hidden bg-gradient-to-b from-transparent via-[#091116]/92 to-[#070E12] pt-14">
+      <footer className="relative z-20 overflow-hidden bg-gradient-to-b from-transparent via-[#071015]/94 to-[#050B0F] pt-14">
         <div
           aria-hidden="true"
           className="pointer-events-none mx-auto mb-12 h-px max-w-[1320px] bg-gradient-to-r from-transparent via-[#C9A96B]/35 to-transparent"

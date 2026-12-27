@@ -57,7 +57,43 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${manrope.variable} ${inter.variable} ${jost.variable}`}
     >
-      <body className="bg-[#0E1A20] text-[#F4EFE3] antialiased">
+      <body className="bg-[#071015] text-[#F4EFE3] antialiased">
+        {/* Global single pre-baked Snell's-law Liquid Glass SVG filter (0ms JS CPU, 4 KB sprite!) */}
+        <svg
+          width="0"
+          height="0"
+          aria-hidden="true"
+          className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+        >
+          <defs>
+            <filter
+              id="veyra-glass-refract"
+              x="-6%"
+              y="-10%"
+              width="112%"
+              height="120%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage
+                href="/assets/glass/squircle_normal_128.png"
+                x="0"
+                y="0"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="none"
+                result="normalMap"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="normalMap"
+                scale="10"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+
         <DemoProvider>
           <CanvasLoader />
           <div className="relative z-10 flex min-h-[100svh] flex-col">

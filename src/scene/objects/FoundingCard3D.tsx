@@ -10,7 +10,8 @@ import {
   SAMPLE_CARDS,
   type CardRenderData,
 } from "@/lib/card/render-card";
-import { sceneStore } from "../scene-store";
+import { computeFrustum, getCardPlacement } from "../framing";
+import { sceneStore, wallClockFade } from "../scene-store";
 import {
   createCardSheenMaterial,
   createContactShadowMaterial,
@@ -54,6 +55,7 @@ export function FoundingCard3D({
   const lastSignatureRef = useRef<string>("");
   const currentFlipRef = useRef(0);
   const flipVelRef = useRef(0);
+  const lastWallRef = useRef<number>(typeof performance !== "undefined" ? performance.now() : 0);
 
   const {
     bodyGeo,
@@ -220,8 +222,11 @@ export function FoundingCard3D({
     sheenMat.uniforms.uColor.value.set(isPro ? VEYRA_COLORS.goldLight : "#FFFDF6");
   };
 
-  useFrame((_, rawDt) => {
+  useFrame(({ size, camera }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
+    const nowWall = performance.now();
+    const wallDtMs = Math.max(1, nowWall - lastWallRef.current);
+    lastWallRef.current = nowWall;
     const g = groupRef.current;
     if (!g) return;
 
@@ -244,80 +249,72 @@ export function FoundingCard3D({
       ch === "showcase" || ch === "reveal" || ch === "complete" || ch === "myCard";
     const visMul = ch === "showcase" ? sceneStore.showcaseVisible : 1;
     const targetOp = baseShow ? visMul : 0;
-    const k = 1 - Math.exp(-(baseShow ? 7.0 : 14.0) * dt);
 
+    // HARD deterministic cull on Closing / Footer / non-card chapters (ZERO ghost card bleed!)
     const prevVisible = g.visible;
-    edgeMat.opacity = THREE.MathUtils.lerp(edgeMat.opacity, targetOp, k);
-    frontMat.opacity = edgeMat.opacity;
-    backMat.opacity = edgeMat.opacity;
-
-    if (!baseShow && edgeMat.opacity < 0.06) {
-      edgeMat.opacity = frontMat.opacity = backMat.opacity = 0;
-      g.visible = false;
+    if (!baseShow) {
+      const nextOp = wallClockFade(edgeMat.opacity, 0, wallDtMs, 42);
+      edgeMat.opacity = frontMat.opacity = backMat.opacity = nextOp < 0.08 ? 0 : nextOp;
+      g.visible = edgeMat.opacity > 0;
+      if (!g.visible && shadowRef.current) {
+        shadowMat.uniforms.uOpacity.value = 0;
+        shadowRef.current.visible = false;
+      }
+      if (!g.visible) return;
     } else {
+      const nextOp = wallClockFade(edgeMat.opacity, targetOp, wallDtMs, targetOp === 0 ? 55 : 95);
+      edgeMat.opacity = frontMat.opacity = backMat.opacity = nextOp;
       g.visible = edgeMat.opacity > 0.015;
     }
 
     if (shadowRef.current) {
-      shadowMat.uniforms.uOpacity.value = edgeMat.opacity * 0.56;
+      shadowMat.uniforms.uOpacity.value = edgeMat.opacity * 0.62;
       shadowRef.current.visible = edgeMat.opacity > 0.02;
     }
 
     if (!g.visible) return;
 
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const f = computeFrustum(size.width, size.height, 36);
+    const camZ = camera.position.z;
+    const k = 1 - Math.exp(-7.0 * dt);
     const t = sceneStore.sceneTime;
 
-    let posX = 0;
-    let posY = 0;
-    let posZ = 0;
-    let targetScale = isMobile ? 0.66 : 0.96;
-    let baseYaw = -0.22;
-    let basePitch = 0.05;
+    const mode: "showcase" | "reveal" | "complete" | "myCard" =
+      ch === "showcase" || ch === "reveal" || ch === "complete" || ch === "myCard"
+        ? ch
+        : "showcase";
+    const place = getCardPlacement(f, camZ, mode);
 
-    if (ch === "showcase") {
-      posX = isMobile ? 0 : 1.72;
-      posY = isMobile ? 1.48 : 0.14;
-      posZ = sceneStore.cardZoom * 0.65;
-      targetScale = isMobile ? 0.48 : 0.72;
-      baseYaw = isMobile ? -0.1 : -0.2;
-    } else if (ch === "myCard") {
-      posX = isMobile ? 0 : -1.46;
-      posY = isMobile ? 0.42 : 0.18;
-      posZ = sceneStore.cardZoom * 0.55;
-      targetScale = isMobile ? 0.48 : 0.64;
-      baseYaw = 0.12;
-    } else if (ch === "reveal") {
+    let posX = place.x;
+    let posY = place.y;
+    let posZ = ch === "showcase" || ch === "myCard" ? sceneStore.cardZoom * 0.6 : 0;
+    let targetScale = place.scale;
+    let baseYaw = ch === "myCard" ? 0.14 : ch === "showcase" ? (f.profile === "desktop" ? -0.18 : -0.06) : -0.06;
+    let basePitch = 0.04;
+
+    if (ch === "reveal") {
       const rt = sceneStore.revealElapsed;
       if (sceneStore.reducedMotion) {
-        posY = 0.18;
-        baseYaw = -0.08;
         sheenMat.uniforms.uIntensity.value = 0;
       } else {
-        const entry = THREE.MathUtils.smoothstep(rt, 1.48, 2.75);
+        const entry = THREE.MathUtils.smoothstep(rt, 1.45, 2.55);
         const eased = 1 - Math.pow(1 - entry, 3.0);
-        posY = THREE.MathUtils.lerp(-0.95, 0.22, eased);
-        posZ = THREE.MathUtils.lerp(-1.9, 0.0, eased);
-        targetScale = (isMobile ? 0.66 : 0.92) * THREE.MathUtils.lerp(0.72, 1.0, eased);
-        // Rigid Book Flip edge-on arrival
-        baseYaw = THREE.MathUtils.lerp(-1.18, -0.08, eased);
-        basePitch = THREE.MathUtils.lerp(0.22, 0.03, eased);
+        posY = THREE.MathUtils.lerp(-0.92, place.y, eased);
+        posZ = THREE.MathUtils.lerp(-1.85, 0.0, eased);
+        targetScale = place.scale * THREE.MathUtils.lerp(0.76, 1.0, eased);
+        baseYaw = THREE.MathUtils.lerp(-1.12, -0.06, eased);
+        basePitch = THREE.MathUtils.lerp(0.20, 0.03, eased);
 
-        // Single controlled diagonal softbox sheen sweep (2.68s -> 3.55s)
-        if (rt >= 2.68 && rt <= 3.55) {
-          const sp = (rt - 2.68) / 0.87;
+        if (rt >= 2.55 && rt <= 3.38) {
+          const sp = (rt - 2.55) / 0.83;
           sheenMat.uniforms.uProgress.value = THREE.MathUtils.lerp(-0.55, 1.55, sp);
-          sheenMat.uniforms.uIntensity.value = Math.sin(sp * Math.PI) * 0.58;
+          sheenMat.uniforms.uIntensity.value = Math.sin(sp * Math.PI) * 0.56;
         } else {
           sheenMat.uniforms.uIntensity.value = 0;
         }
       }
       posX = 0;
     } else if (ch === "complete") {
-      posX = 0;
-      posY = isMobile ? 0.62 : 0.22;
-      targetScale = isMobile ? 0.60 : 0.88;
-      baseYaw = -0.08;
       sheenMat.uniforms.uIntensity.value = 0;
     }
 
