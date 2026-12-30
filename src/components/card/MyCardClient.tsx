@@ -23,6 +23,13 @@ import { cardFrontCity } from "@/lib/domain/privacy";
 import type { MemberBundle } from "@/lib/domain/types";
 import { ROLE_LABELS } from "@/lib/domain/types";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
+import {
+  deleteMemberDataAction,
+  getActiveMemberBundleAction,
+  setMarketingConsentAction,
+  updateProfileAction,
+} from "@/app/actions/waitlist";
 import { sceneStore } from "@/scene/scene-store";
 import {
   Button,
@@ -67,12 +74,16 @@ export function MyCardClient() {
   const loadBundle = useCallback(async () => {
     const token = params.get("token");
     let found: MemberBundle | null = null;
-    if (token) {
-      found = await demoRepo.getMemberBundleByToken(token);
-      if (found) await demoRepo.setActiveSessionMemberId(found.member.id);
+    if (IS_DEMO_MODE) {
+      if (token) {
+        found = await demoRepo.getMemberBundleByToken(token);
+        if (found) await demoRepo.setActiveSessionMemberId(found.member.id);
+      } else {
+        const sid = await demoRepo.getActiveSessionMemberId();
+        if (sid) found = await demoRepo.getMemberBundle(sid);
+      }
     } else {
-      const sid = await demoRepo.getActiveSessionMemberId();
-      if (sid) found = await demoRepo.getMemberBundle(sid);
+      found = await getActiveMemberBundleAction();
     }
     setBundle(found);
     if (found) {
@@ -120,12 +131,17 @@ export function MyCardClient() {
     if (!bundle) return;
     setSaving(true);
     try {
-      await demoRepo.updateMemberProfile(bundle.member.id, {
+      const patch = {
         name: editName,
         city: editCity,
         cityVisibleOnCard: editCityVisible,
         skillsNote: editNote,
-      });
+      };
+      if (IS_DEMO_MODE) {
+        await demoRepo.updateMemberProfile(bundle.member.id, patch);
+      } else {
+        await updateProfileAction(patch);
+      }
       await loadBundle();
       notify("Profile details updated on your founding card.");
     } catch (err) {
@@ -137,7 +153,11 @@ export function MyCardClient() {
 
   const handleToggleMarketing = async (granted: boolean) => {
     if (!bundle) return;
-    await demoRepo.setMarketingConsent(bundle.member.id, granted);
+    if (IS_DEMO_MODE) {
+      await demoRepo.setMarketingConsent(bundle.member.id, granted);
+    } else {
+      await setMarketingConsentAction(granted);
+    }
     await loadBundle();
     notify(granted ? "Subscribed to optional updates." : "Unsubscribed from marketing updates.");
   };
@@ -146,12 +166,20 @@ export function MyCardClient() {
     if (!bundle) return;
     setDeleting(true);
     try {
-      await demoRepo.deleteMemberData(bundle.member.id);
-      await refreshEmails();
+      if (IS_DEMO_MODE) {
+        await demoRepo.deleteMemberData(bundle.member.id);
+        await refreshEmails();
+      } else {
+        await deleteMemberDataAction();
+      }
       setDeleteOpen(false);
       setBundle(null);
       setDeletedState(true);
-      notify("Your demo details were deleted and a confirmation email placed in Demo Inbox.");
+      notify(
+        IS_DEMO_MODE
+          ? "Your demo details were deleted and a confirmation email placed in Demo Inbox."
+          : "Your waitlist details have been permanently deleted."
+      );
     } finally {
       setDeleting(false);
     }

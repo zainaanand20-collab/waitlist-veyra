@@ -5,6 +5,8 @@ import { CheckCircle2, Ban, HelpCircle, ShieldAlert } from "lucide-react";
 import { ROLE_LABELS, type PublicVerifyView } from "@/lib/domain/types";
 import { VEYRA_COPY } from "@/design/tokens";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
+import { getPublicVerifyAction } from "@/app/actions/waitlist";
 import { sceneStore } from "@/scene/scene-store";
 import { BrandLogo } from "@/design/brand-logo";
 import { Button, Eyebrow, LoadingState, StatusBadge } from "@/components/ui/primitives";
@@ -17,7 +19,9 @@ export function VerifyPublicClient({ token }: { token: string }) {
   useEffect(() => {
     sceneStore.chapter = "verify";
     void (async () => {
-      const res = await demoRepo.getPublicVerify(token);
+      const res = IS_DEMO_MODE
+        ? await demoRepo.getPublicVerify(token)
+        : await getPublicVerifyAction(token);
       setView(res);
     })();
   }, [token, storeTick]);

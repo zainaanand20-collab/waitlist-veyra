@@ -26,13 +26,49 @@ export class MockEmailService implements EmailService {
 }
 
 /**
- * Production swap-in stub (Resend API, server-only).
- * Never instantiated in browser demo mode.
+ * Production Resend email service (server-only, zero extra dependencies).
+ * Uses Resend's official HTTPS API with RESEND_API_KEY and EMAIL_FROM.
  */
-export class ResendEmailServiceStub implements EmailService {
-  async send(): Promise<DemoEmailMessage> {
-    throw new Error(
-      "Live email sending via Resend is disabled in founder prototype mode. Configure RESEND_API_KEY server-side after launch approval."
-    );
+export class ResendEmailService implements EmailService {
+  async send(
+    message: Omit<DemoEmailMessage, "id" | "sentAt">
+  ): Promise<DemoEmailMessage> {
+    if (typeof window !== "undefined") {
+      throw new Error("ResendEmailService must only run on the server.");
+    }
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.EMAIL_FROM;
+    if (!apiKey || !from) {
+      throw new Error("Missing RESEND_API_KEY or EMAIL_FROM in server environment.");
+    }
+
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [message.to],
+        subject: message.subject,
+        text: message.body,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      throw new Error(`Resend API error (${res.status}): ${errText}`);
+    }
+
+    const data = (await res.json().catch(() => ({}))) as { id?: string };
+    return {
+      ...message,
+      id: data.id || generateUuid(),
+      sentAt: new Date().toISOString(),
+    };
   }
 }
+
+/** Backwards-compatible alias kept for existing references. */
+export const ResendEmailServiceStub = ResendEmailService;

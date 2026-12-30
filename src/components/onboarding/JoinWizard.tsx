@@ -13,6 +13,8 @@ import {
 import { ROLE_LABELS, type AgeGroup, type ExperienceRange, type MemberRole } from "@/lib/domain/types";
 import { MOTION_EASE } from "@/lib/motion/tokens";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
+import { joinWaitlistAction } from "@/app/actions/waitlist";
 import { sceneStore } from "@/scene/scene-store";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, Eyebrow, StatusBadge } from "@/components/ui/primitives";
@@ -305,7 +307,7 @@ export function JoinWizard() {
     setFormError(null);
     try {
       const refCode = params.get("ref") ?? undefined;
-      const result = await demoRepo.joinWaitlist({
+      const payload = {
         name: draft.name,
         email: draft.email,
         role: draft.role,
@@ -327,7 +329,10 @@ export function JoinWizard() {
           draft.ageGroup === "under_18" ? false : draft.marketingConsent,
         referralCode: refCode,
         botCheckPassed: draft.botCheckPassed,
-      });
+      };
+      const result = IS_DEMO_MODE
+        ? await demoRepo.joinWaitlist(payload)
+        : await joinWaitlistAction(payload);
 
       if (!result.ok) {
         if (result.fieldErrors) setFieldErrors(result.fieldErrors);
@@ -335,9 +340,13 @@ export function JoinWizard() {
         return;
       }
 
-      await refreshEmails();
+      if (IS_DEMO_MODE) await refreshEmails();
       sessionStorage.removeItem(DRAFT_KEY);
-      notify("Simulated verification code placed in the Demo Inbox.");
+      notify(
+        IS_DEMO_MODE
+          ? "Simulated verification code placed in the Demo Inbox."
+          : "Verification code sent to your email address."
+      );
       router.push(`/verify-email?email=${encodeURIComponent(result.challenge.email)}`);
     } catch (err) {
       setFormError({

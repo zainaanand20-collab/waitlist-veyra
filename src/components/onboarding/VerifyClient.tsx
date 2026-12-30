@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Mail, RefreshCw, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
+import {
+  getPendingChallengeAction,
+  resendOtpAction,
+  verifyOtpAction,
+} from "@/app/actions/waitlist";
 import { sceneStore } from "@/scene/scene-store";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, Eyebrow, StatusBadge, EmptyState } from "@/components/ui/primitives";
@@ -34,10 +40,12 @@ export function VerifyClient() {
     sceneStore.chapter = "verify";
     const paramEmail = params.get("email") ?? "";
     void (async () => {
-      const ch = await demoRepo.getPendingChallenge(paramEmail);
+      const ch = IS_DEMO_MODE
+        ? await demoRepo.getPendingChallenge(paramEmail)
+        : await getPendingChallengeAction(paramEmail);
       if (ch) {
         setEmail(ch.email);
-        setDemoCode(ch.code);
+        setDemoCode(IS_DEMO_MODE ? ch.code : null);
         setExpiresAt(ch.expiresAt);
         setLastSentAt(ch.lastSentAt);
       } else {
@@ -143,13 +151,15 @@ export function VerifyClient() {
     setVerifying(true);
     setError(null);
     try {
-      const res = await demoRepo.verifyOtp(email, code);
+      const res = IS_DEMO_MODE
+        ? await demoRepo.verifyOtp(email, code)
+        : await verifyOtpAction(email, code);
       if (!res.ok) {
         setError(res.message);
         triggerShake();
         return;
       }
-      await refreshEmails();
+      if (IS_DEMO_MODE) await refreshEmails();
       setVerifiedSuccess(true);
       notify("Email verified. Preparing your founding member card…");
       window.setTimeout(() => {
@@ -164,17 +174,23 @@ export function VerifyClient() {
     setResending(true);
     setError(null);
     try {
-      const res = await demoRepo.resendOtp(email);
+      const res = IS_DEMO_MODE
+        ? await demoRepo.resendOtp(email)
+        : await resendOtpAction(email);
       if (!res.ok) {
         setError(res.message);
         return;
       }
-      setDemoCode(res.demoCode);
+      setDemoCode(IS_DEMO_MODE ? res.demoCode : null);
       setExpiresAt(res.expiresAt);
       setLastSentAt(res.lastSentAt);
       setDigits(["", "", "", "", "", ""]);
-      await refreshEmails();
-      notify("Fresh simulated verification code sent to Demo Inbox.");
+      if (IS_DEMO_MODE) await refreshEmails();
+      notify(
+        IS_DEMO_MODE
+          ? "Fresh simulated verification code sent to Demo Inbox."
+          : "A fresh verification code has been sent to your email."
+      );
       inputsRef.current[0]?.focus();
     } finally {
       setResending(false);
@@ -195,12 +211,16 @@ export function VerifyClient() {
     );
   }
 
-  if (!demoCode && !verifiedSuccess) {
+  if (!expiresAt && !verifiedSuccess) {
     return (
       <div className="mx-auto max-w-lg px-5 pt-32 pb-20">
         <EmptyState
           title="No pending verification found"
-          description="Start the founding waitlist form to receive a simulated 6-digit verification code in the Demo Inbox."
+          description={
+            IS_DEMO_MODE
+              ? "Start the founding waitlist form to receive a simulated 6-digit verification code in the Demo Inbox."
+              : "Start the founding waitlist form to receive a 6-digit verification code by email."
+          }
           action={<Button href="/join">Join the waitlist</Button>}
         />
       </div>
@@ -211,7 +231,7 @@ export function VerifyClient() {
     <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <Eyebrow>Chapter VI · Verification</Eyebrow>
-        <StatusBadge tone="demo">Simulated OTP Mode</StatusBadge>
+        {IS_DEMO_MODE && <StatusBadge tone="demo">Simulated OTP Mode</StatusBadge>}
       </div>
 
       <GlassSurface preset="teal-strong" radius={28} bevelDepth={20} refractScale={24} aberration={2} className="p-6 sm:p-8">
@@ -234,11 +254,12 @@ export function VerifyClient() {
               Enter your 6-digit code.
             </h1>
             <p className="mt-2 text-sm text-[#D2CCBE]">
-              Simulated code generated for <span className="text-[#F4EFE3]">{email}</span>. Codes expire in 10 minutes.
+              {IS_DEMO_MODE ? "Simulated code generated for " : "We sent a 6-digit verification code to "}
+              <span className="text-[#F4EFE3]">{email}</span>. Codes expire in 10 minutes.
             </p>
 
             {/* Simulated Demo Inbox code helper */}
-            {demoCode && (
+            {IS_DEMO_MODE && demoCode && (
               <div className="mt-5 rounded-2xl border border-[#C9A96B]/38 bg-[#C9A96B]/10 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EBE0A0]">

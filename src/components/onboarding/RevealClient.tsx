@@ -7,6 +7,8 @@ import { MOTION_DURATION } from "@/lib/motion/tokens";
 import { formatJoiningMonth, type CardRenderData } from "@/lib/card/render-card";
 import { cardFrontCity } from "@/lib/domain/privacy";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
+import { getActiveMemberBundleAction } from "@/app/actions/waitlist";
 import { sceneStore } from "@/scene/scene-store";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button, EmptyState, Eyebrow, LoadingState, StatusBadge } from "@/components/ui/primitives";
@@ -30,12 +32,17 @@ export function RevealClient() {
 
   useEffect(() => {
     void (async () => {
-      const id = await demoRepo.getActiveSessionMemberId();
-      if (!id) {
-        setLoading(false);
-        return;
+      let bundle = null;
+      if (IS_DEMO_MODE) {
+        const id = await demoRepo.getActiveSessionMemberId();
+        if (!id) {
+          setLoading(false);
+          return;
+        }
+        bundle = await demoRepo.getMemberBundle(id);
+      } else {
+        bundle = await getActiveMemberBundleAction();
       }
-      const bundle = await demoRepo.getMemberBundle(id);
       if (!bundle || !bundle.member.memberNo) {
         setLoading(false);
         return;

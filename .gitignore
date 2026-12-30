@@ -4,6 +4,7 @@ out
 .env
 .env.local
 .env*.local
+.env.example
 *.tsbuildinfo
 next-env.d.ts
 playwright-report
@@ -11,3 +12,4 @@ test-results
 qa-captures
 assets-source/
 .vercel
+supabase/.temp/
