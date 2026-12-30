@@ -208,12 +208,16 @@ export function MyCardClient() {
             Your details are deleted.
           </h1>
           <p className="mt-2 text-sm text-[#C8C2B4]">
-            We removed your details from the VEYRA waitlist and invalidated your QR verification token. A confirmation preview has been added to the Demo Inbox.
+            {IS_DEMO_MODE
+              ? "We removed your details from the VEYRA waitlist and invalidated your QR verification token. A confirmation preview has been added to the Demo Inbox."
+              : "We removed your details from the VEYRA waitlist and invalidated your QR verification link."}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button variant="ghost" onClick={() => setInboxOpen(true)}>
-              <Mail className="h-4 w-4" /> View deletion email
-            </Button>
+            {IS_DEMO_MODE && (
+              <Button variant="ghost" onClick={() => setInboxOpen(true)}>
+                <Mail className="h-4 w-4" /> View deletion email
+              </Button>
+            )}
             <Button href="/">Return home</Button>
           </div>
           </div>
@@ -233,8 +237,14 @@ export function MyCardClient() {
           Retrieve your founding card.
         </h1>
         <p className="mt-2 text-sm text-[#C8C2B4]">
-          Enter the email you registered with (or try a synthetic seed account like{" "}
-          <span className="text-[#EBE0A0]">arvind.kulkarni@demo.veyra.example</span>) to simulate a private sign-in link.
+          {IS_DEMO_MODE ? (
+            <>
+              Enter the email you registered with (or try a synthetic seed account like{" "}
+              <span className="text-[#EBE0A0]">arvind.kulkarni@demo.veyra.example</span>) to simulate a private sign-in link.
+            </>
+          ) : (
+            "Enter the verified email address associated with your founding member card."
+          )}
         </p>
 
         <form
@@ -252,14 +262,14 @@ export function MyCardClient() {
               required
               value={lookupEmail}
               onChange={(e) => setLookupEmail(e.target.value)}
-              placeholder="name@demo.veyra.example"
+              placeholder={IS_DEMO_MODE ? "name@demo.veyra.example" : "you@example.com"}
               className="mt-2 min-h-[48px] w-full rounded-[16px] border border-[#F4EFE3]/20 bg-[#0B171D]/78 px-4 text-[16px] text-[#F4EFE3] focus:border-[#C9A96B] focus:outline-none"
             />
           </div>
           <Button type="submit" size="md" className="w-full">
-            Send private demo link
+            {IS_DEMO_MODE ? "Send private demo link" : "Send private sign-in link"}
           </Button>
-          {lookupMsg && (
+          {IS_DEMO_MODE && lookupMsg && (
             <div className="rounded-2xl border border-[#C9A96B]/35 bg-[#C9A96B]/10 p-3 text-xs text-[#F4EFE3]">
               <p>{lookupMsg}</p>
               <div className="mt-2 flex flex-wrap gap-3">
@@ -522,7 +532,11 @@ export function MyCardClient() {
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         title="Delete your waitlist data?"
-        subtitle="This immediately removes your profile from the synthetic demo database and marks your QR verification link invalid."
+        subtitle={
+          IS_DEMO_MODE
+            ? "This immediately removes your profile from the synthetic demo database and marks your QR verification link invalid."
+            : "This immediately removes your profile from the VEYRA waitlist and marks your QR verification link invalid."
+        }
       >
         <div className="flex items-start gap-3 rounded-[2px] border border-[#E08E79]/40 bg-[#8F2F20]/18 p-4 text-sm text-[#F4EFE3]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E08E79]" />

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { VEYRA_COPY } from "@/design/tokens";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
 import { Button, Eyebrow } from "@/components/ui/primitives";
 
 export default function PrivacyNoticePage() {
@@ -19,7 +20,9 @@ export default function PrivacyNoticePage() {
           Plain-language privacy on the VEYRA waitlist.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-[#14333F]">
-          This founder prototype operates solely in local synthetic demonstration mode inside your browser. No real personal data is transmitted, stored on remote servers, or emailed.
+          {IS_DEMO_MODE
+            ? "This founder prototype operates solely in local synthetic demonstration mode inside your browser. No real personal data is transmitted, stored on remote servers, or emailed."
+            : "This notice explains how VEYRA collects, uses, protects, and deletes information submitted to the founding waitlist."}
         </p>
 
         <div className="mt-8 space-y-8 font-sans text-[15px] leading-[1.68] text-[#14333F]">

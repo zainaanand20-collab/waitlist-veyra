@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Mail, RotateCcw, WifiOff, Wifi, ShieldCheck, Copy, Check } from "lucide-react";
 import { BrandLogo } from "@/design/brand-logo";
 import { VEYRA_COPY } from "@/design/tokens";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
 import { ModalDialog, Button, StatusBadge } from "@/components/ui/primitives";
 import { useDemo } from "./DemoProvider";
 
@@ -50,9 +51,11 @@ export function SiteFooter() {
               <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#D2CCBE]">
                 {VEYRA_COPY.benefitsNote}
               </p>
-              <div className="mt-5">
-                <StatusBadge tone="demo">Synthetic Demo Prototype</StatusBadge>
-              </div>
+              {IS_DEMO_MODE && (
+                <div className="mt-5">
+                  <StatusBadge tone="demo">Synthetic Demo Prototype</StatusBadge>
+                </div>
+              )}
             </div>
 
             <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
@@ -94,27 +97,31 @@ export function SiteFooter() {
                       My Card
                     </Link>
                   </li>
-                  <li>
-                    <Link
-                      href="/verify/vyr_demo_p9xK4mN2qR7tW1zA8cE5hJ3u"
-                      className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center"
-                    >
-                      Verify Sample (Valid)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/verify/vyr_demo_revoked_X1zA4cE7hJ0mP3rS"
-                      className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center"
-                    >
-                      Verify Sample (Revoked)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/admin" className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center">
-                      Admin Demo
-                    </Link>
-                  </li>
+                  {IS_DEMO_MODE && (
+                    <>
+                      <li>
+                        <Link
+                          href="/verify/vyr_demo_p9xK4mN2qR7tW1zA8cE5hJ3u"
+                          className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center"
+                        >
+                          Verify Sample (Valid)
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/verify/vyr_demo_revoked_X1zA4cE7hJ0mP3rS"
+                          className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center"
+                        >
+                          Verify Sample (Revoked)
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/admin" className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center">
+                          Admin Demo
+                        </Link>
+                      </li>
+                    </>
+                  )}
                 </ul>
               </div>
 
@@ -137,31 +144,39 @@ export function SiteFooter() {
                       3D Asset Credits
                     </button>
                   </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => setInboxOpen(true)}
-                      className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center cursor-pointer text-left"
-                    >
-                      Demo Email Inbox ({emails.length})
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => setDemoControlsOpen(true)}
-                      className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center cursor-pointer text-left"
-                    >
-                      Demo Controls
-                    </button>
-                  </li>
+                  {IS_DEMO_MODE && (
+                    <>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => setInboxOpen(true)}
+                          className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center cursor-pointer text-left"
+                        >
+                          Demo Email Inbox ({emails.length})
+                        </button>
+                      </li>
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => setDemoControlsOpen(true)}
+                          className="hover:text-[#F4EFE3] inline-flex min-h-[34px] items-center cursor-pointer text-left"
+                        >
+                          Demo Controls
+                        </button>
+                      </li>
+                    </>
+                  )}
                 </ul>
               </div>
             </div>
           </div>
 
           <div className="mt-12 flex flex-col gap-3 border-t border-[#F4EFE3]/10 pt-6 text-xs text-[#A9B4B8] sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} VEYRA · Founder Presentation Prototype · No live personal data collected.</p>
+            <p>
+              {IS_DEMO_MODE
+                ? `© ${new Date().getFullYear()} VEYRA · Founder Presentation Prototype · No live personal data collected.`
+                : `© ${new Date().getFullYear()} VEYRA · All rights reserved.`}
+            </p>
             <p>Waitlist membership is not professional credential verification.</p>
           </div>
         </div>

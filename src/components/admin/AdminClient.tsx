@@ -21,6 +21,7 @@ import {
   type MemberStatus,
 } from "@/lib/domain/types";
 import { demoRepo } from "@/lib/repo/demo-repo";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
 import {
   Button,
   EmptyState,
@@ -32,6 +33,31 @@ import { useDemo } from "@/components/layout/DemoProvider";
 
 export function AdminClient() {
   const { notify, storeTick, resetAllDemoData } = useDemo();
+
+  if (!IS_DEMO_MODE) {
+    return (
+      <div className="mx-auto flex min-h-[80svh] max-w-lg flex-col justify-center px-5 pt-28 pb-20">
+        <EmptyState
+          title="Admin authentication required"
+          description="Live waitlist management is restricted to verified administrators with two-factor authentication enabled."
+          action={<Button href="/">Return home</Button>}
+        />
+      </div>
+    );
+  }
+
+  return <AdminDemoConsole notify={notify} storeTick={storeTick} resetAllDemoData={resetAllDemoData} />;
+}
+
+function AdminDemoConsole({
+  notify,
+  storeTick,
+  resetAllDemoData,
+}: {
+  notify: (msg: string) => void;
+  storeTick: number;
+  resetAllDemoData: () => Promise<void>;
+}) {
 
   const [tab, setTab] = useState<"members" | "logs">("members");
   const [rows, setRows] = useState<AdminMemberRow[]>([]);

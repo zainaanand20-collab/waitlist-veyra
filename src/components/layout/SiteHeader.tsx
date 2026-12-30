@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Menu, X, WifiOff, Mail } from "lucide-react";
 import { BrandLogo } from "@/design/brand-logo";
 import { VEYRA_COPY } from "@/design/tokens";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
 import { MOTION_EASE, MOTION_SPRING } from "@/lib/motion/tokens";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { Button } from "@/components/ui/primitives";
@@ -198,7 +199,7 @@ export function SiteHeader() {
       </nav>
 
       <div className="flex items-center gap-2 shrink-0">
-        {emails.length > 0 && (
+        {IS_DEMO_MODE && emails.length > 0 && (
           <button
             type="button"
             onClick={() => setInboxOpen(true)}

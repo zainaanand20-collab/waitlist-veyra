@@ -146,7 +146,11 @@ export function RevealClient() {
       <div className="mx-auto max-w-lg px-5 pt-32 pb-20">
         <EmptyState
           title="No verified founding card yet"
-          description="Complete registration and simulated OTP verification to experience the card reveal."
+          description={
+            IS_DEMO_MODE
+              ? "Complete registration and simulated OTP verification to experience the card reveal."
+              : "Complete registration and email verification to reveal your founding member card."
+          }
           action={<Button href="/join">Claim your founding card</Button>}
         />
       </div>
@@ -164,7 +168,7 @@ export function RevealClient() {
         >
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Eyebrow>Chapter VIII · {bundleData.memberNo}</Eyebrow>
-            <StatusBadge tone="demo">Synthetic Demo Card</StatusBadge>
+            {IS_DEMO_MODE && <StatusBadge tone="demo">Synthetic Demo Card</StatusBadge>}
           </div>
           <h1
             className="mt-3 text-[clamp(2.1rem,4.6vw,3.6rem)] font-normal leading-[1.04] text-[#F4EFE3]"

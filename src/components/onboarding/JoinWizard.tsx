@@ -275,7 +275,9 @@ export function JoinWizard() {
         errs.privacyConsent =
           "Please read and accept the privacy notice to continue.";
       if (!draft.botCheckPassed)
-        errs.botCheckPassed = "Please tick the simulated verification check.";
+        errs.botCheckPassed = IS_DEMO_MODE
+          ? "Please tick the simulated verification check."
+          : "Please confirm you are a real person before continuing.";
     }
 
     setFieldErrors(errs);
@@ -369,7 +371,7 @@ export function JoinWizard() {
     <div className="mx-auto flex min-h-[100dvh] max-w-2xl flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <Eyebrow>Chapter V · Founding Waitlist</Eyebrow>
-        <StatusBadge tone="demo">Synthetic Demo · No Real Data</StatusBadge>
+        {IS_DEMO_MODE && <StatusBadge tone="demo">Synthetic Demo · No Real Data</StatusBadge>}
       </div>
 
       <h1
@@ -523,7 +525,9 @@ export function JoinWizard() {
                     Email address <span className="text-[#EBE0A0]">*</span>
                   </label>
                   <p className="mt-0.5 text-xs text-[#C8C2B4]">
-                    In this prototype, use a synthetic email — codes stay inside the Demo Inbox.
+                    {IS_DEMO_MODE
+                      ? "In this prototype, use a synthetic email — codes stay inside the Demo Inbox."
+                      : "We’ll send a 6-digit verification code to confirm your email."}
                   </p>
                   <input
                     id="email"
@@ -531,7 +535,7 @@ export function JoinWizard() {
                     autoComplete="email"
                     value={draft.email}
                     onChange={(e) => update("email", e.target.value)}
-                    placeholder="name@demo.example"
+                    placeholder={IS_DEMO_MODE ? "name@demo.example" : "you@example.com"}
                     className={`mt-2 ${inputCls}`}
                     aria-invalid={Boolean(fieldErrors.email)}
                   />
@@ -802,7 +806,9 @@ export function JoinWizard() {
                       className="h-4 w-4 accent-[#C9A96B]"
                     />
                     <span>
-                      Human verification check (simulated bot protection — Turnstile ready for production).
+                      {IS_DEMO_MODE
+                        ? "Human verification check (simulated bot protection — Turnstile ready for production)."
+                        : "I confirm I am a real person joining the VEYRA waitlist."}
                     </span>
                   </label>
                   {fieldErrors.botCheckPassed && (

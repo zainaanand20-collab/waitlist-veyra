@@ -17,6 +17,7 @@ import { BrandLogo } from "@/design/brand-logo";
 import { VEYRA_COPY } from "@/design/tokens";
 import { MOTION_EASE, MOTION_SPRING } from "@/lib/motion/tokens";
 import { SAMPLE_CARDS } from "@/lib/card/render-card";
+import { IS_DEMO_MODE } from "@/lib/repo/runtime";
 import type { CardVariant, MemberRole } from "@/lib/domain/types";
 import { sceneStore } from "@/scene/scene-store";
 import { syncHomeSceneFromDOM } from "@/scene/homeScrollState";
@@ -254,7 +255,11 @@ export function HomeExperience() {
           <div className="max-w-[560px] lg:max-w-[600px]">
             <div className="flex flex-wrap items-center gap-3">
               <Eyebrow>The Convergence of Experience</Eyebrow>
-              <StatusBadge tone="demo">Waitlist Prototype</StatusBadge>
+              {IS_DEMO_MODE ? (
+                <StatusBadge tone="demo">Waitlist Prototype</StatusBadge>
+              ) : (
+                <StatusBadge tone="active">Founding Waitlist</StatusBadge>
+              )}
             </div>
 
             <h1
@@ -982,16 +987,20 @@ export function HomeExperience() {
             Join the founding waitlist.
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-[15px] sm:text-[17px] leading-relaxed text-[#D3CDC0]">
-            A calm two-minute onboarding flow with simulated email verification and instant deterministic PNG card exports.
+            {IS_DEMO_MODE
+              ? "A calm two-minute onboarding flow with simulated email verification and instant deterministic PNG card exports."
+              : "A calm two-minute onboarding flow with email verification and instant founding member card exports."}
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Button href="/join" size="lg" magnetic>
               {VEYRA_COPY.primaryCta}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-            <Button href="/admin" variant="ghost" size="lg">
-              Inspect Admin Demo
-            </Button>
+            {IS_DEMO_MODE && (
+              <Button href="/admin" variant="ghost" size="lg">
+                Inspect Admin Demo
+              </Button>
+            )}
           </div>
         </div>
       </section>
