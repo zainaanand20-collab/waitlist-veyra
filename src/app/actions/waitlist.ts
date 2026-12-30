@@ -36,28 +36,72 @@ function getProdRepo() {
 }
 
 export async function joinWaitlistAction(input: JoinInput): Promise<JoinResult> {
-  return getProdRepo().joinWaitlist(input);
+  try {
+    return await getProdRepo().joinWaitlist(input);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : "Unknown error";
+    console.error("[joinWaitlistAction]", detail);
+    if (/Resend API error/i.test(detail)) {
+      return {
+        ok: false,
+        code: "offline",
+        message:
+          "Your details were saved, but the verification email could not be sent yet (email domain is still pending verification). Once verified, request a new code.",
+      };
+    }
+    return {
+      ok: false,
+      code: "offline",
+      message: "We could not complete your registration right now. Please try again shortly.",
+    };
+  }
 }
 
 export async function getPendingChallengeAction(
   email: string
 ): Promise<OtpChallengeRecord | null> {
-  return getProdRepo().getPendingChallenge(email);
+  try {
+    return await getProdRepo().getPendingChallenge(email);
+  } catch (err) {
+    console.error("[getPendingChallengeAction]", err);
+    return null;
+  }
 }
 
 export async function resendOtpAction(email: string): Promise<ResendOtpResult> {
-  return getProdRepo().resendOtp(email);
+  try {
+    return await getProdRepo().resendOtp(email);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : "Unknown error";
+    console.error("[resendOtpAction]", detail);
+    return {
+      ok: false,
+      code: "rate_limited",
+      message: /Resend API error/i.test(detail)
+        ? "Could not send email yet — sender domain verification is still pending."
+        : "Could not resend verification code right now. Please try again shortly.",
+    };
+  }
 }
 
 export async function verifyOtpAction(
   email: string,
   code: string
 ): Promise<VerifyResult> {
-  const res = await getProdRepo().verifyOtp(email, code);
-  if (res.ok) {
-    await setMemberSessionCookie(res.bundle.member.id);
+  try {
+    const res = await getProdRepo().verifyOtp(email, code);
+    if (res.ok) {
+      await setMemberSessionCookie(res.bundle.member.id);
+    }
+    return res;
+  } catch (err) {
+    console.error("[verifyOtpAction]", err);
+    return {
+      ok: false,
+      code: "invalid_code",
+      message: "Verification could not be completed right now. Please try again.",
+    };
   }
-  return res;
 }
 
 export async function getActiveMemberBundleAction(): Promise<MemberBundle | null> {

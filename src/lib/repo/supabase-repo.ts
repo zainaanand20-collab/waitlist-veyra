@@ -185,6 +185,45 @@ export function createSupabaseRepository(options: SupabaseRepoOptions = {}): Vey
         .maybeSingle();
 
       if (existing) {
+        if (existing.status === "pending") {
+          // Pending unverified account — allow re-sending a fresh OTP instead of locking them out!
+          const nowIso = new Date().toISOString();
+          await db
+            .from("otp_challenges")
+            .update({ consumed_at: nowIso })
+            .eq("member_id", existing.id)
+            .is("consumed_at", null);
+
+          const code = generateSixDigitOtp();
+          const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
+          await db.from("otp_challenges").insert({
+            member_id: existing.id,
+            code_hash: hashOtp(existing.id, code),
+            expires_at: expiresAt,
+            attempts: 0,
+          });
+
+          await emitEmail({
+            to: email,
+            kind: "code",
+            subject: "Your VEYRA code",
+            body: `Your 6-digit VEYRA verification code is ${code}. It expires in 10 minutes.`,
+            code,
+          });
+
+          const { data: fullRow } = await db
+            .from("members")
+            .select("*")
+            .eq("id", existing.id)
+            .single();
+
+          return {
+            ok: true,
+            member: mapMember(fullRow as DbMemberRow),
+            challenge: { email, expiresAt, lastSentAt: nowIso },
+            demoCode: "",
+          };
+        }
         return {
           ok: false,
           code: "duplicate_email",
