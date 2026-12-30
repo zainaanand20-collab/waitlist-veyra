@@ -51,6 +51,7 @@ export class ResendEmailService implements EmailService {
       body: JSON.stringify({
         from,
         to: [message.to],
+        reply_to: process.env.EMAIL_REPLY_TO || "tech.veyra.org@gmail.com",
         subject: message.subject,
         text: message.body,
       }),
